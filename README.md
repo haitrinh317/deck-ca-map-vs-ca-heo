@@ -37,3 +37,4 @@ Khi chia sẻ trên Meet, chọn chia sẻ **tab Chrome** và bật chia sẻ â
 - `deck-ca-map-vs-ca-heo-v3.html` — deck chính
 - `tokens-ca-map-vs-ca-heo.css` — màu, font dùng chung
 - `images/` — ảnh, video, nhạc nền deck dùng
+- `mo-hinh-3d/` — mô hình 3D cá mập & cá heo (slide 6), bản sao từ haitrinh.org/mo-hinh-3d

@@ -33,10 +33,10 @@ h1,h2,h3,p{margin:0}
 .step{opacity:0;transform:translateY(14px);transition:opacity .35s ease,transform .35s ease}
 .step.on{opacity:1;transform:none}
 /* kiểu xuất hiện (data-anim, JS tự gán theo loại khối) */
-.step[data-anim=left]{transform:translateX(-70px)}
-.step[data-anim=right]{transform:translateX(70px)}
-.step[data-anim=left],.step[data-anim=right]{transition:opacity .4s ease,transform .45s cubic-bezier(.2,.7,.2,1)}
-.step[data-anim=pop]{transform:scale(.6);transition:opacity .2s ease,transform .5s cubic-bezier(.34,1.56,.64,1)}
+.step[data-anim=left]{transform:translateX(-70px) scale(.85)}
+.step[data-anim=right]{transform:translateX(70px) scale(.85)}
+.step[data-anim=left],.step[data-anim=right]{transition:opacity .3s ease,transform .55s cubic-bezier(.34,1.56,.64,1)}
+.step[data-anim=pop]{transform:scale(var(--pop,.6));transition:opacity .2s ease,transform .5s cubic-bezier(.34,1.56,.64,1)}
 .step[data-anim=wipe]{opacity:1;transform:none;clip-path:inset(0 100% 0 0);transition:clip-path .55s cubic-bezier(.65,0,.35,1)}
 .step.on[data-anim]{opacity:1;transform:none}
 .step.on[data-anim=wipe]{clip-path:inset(0 0 0 0)}
@@ -844,6 +844,7 @@ html.noanim .s10-drop{opacity:1}
 .cmp5 .h5{font-size:46px;font-weight:var(--fw-black);line-height:1.05}
 /* S7: nhịp tim (điện trường) của con mồi vùi dưới cát */
 .efield{position:absolute;width:0;height:0;pointer-events:none}
+.efield.on{pointer-events:auto;cursor:pointer}
 .efield::before{content:"";position:absolute;left:-95px;top:-50px;width:190px;height:100px;border-radius:50%;background:radial-gradient(closest-side,#fff 0,rgb(255 245 170) 22%,rgb(255 190 60 / .75) 50%,rgb(255 140 0 / 0));filter:drop-shadow(0 0 18px rgb(255 210 90));mix-blend-mode:screen;animation:efbeat 1.3s infinite}
 .efield i{position:absolute;left:-60px;top:-22px;width:120px;height:44px;border-radius:50%;border:4px solid rgb(255 250 200);box-shadow:0 0 18px 4px rgb(255 200 70 / .9),inset 0 0 12px rgb(255 200 70 / .6);opacity:0;animation:efring 1.3s infinite ease-out}
 .efield i:nth-child(2){animation-delay:.24s}
@@ -1289,7 +1290,7 @@ body.print #bgmBtn{display:none!important}
 <section class="slide theme-dark lab3d-full" data-title="Phòng thí nghiệm 3D" id="slide3d">
   <div class="lab3d">
     <div class="frame">
-      <iframe id="frame3d" title="Mô hình 3D cá mập và cá heo" data-src="../../../00-web/public/mo-hinh-3d/ca-map-ca-heo.html?embed=1" allow="fullscreen" allowfullscreen></iframe>
+      <iframe id="frame3d" title="Mô hình 3D cá mập và cá heo" data-src="mo-hinh-3d/ca-map-ca-heo.html?embed=1" allow="fullscreen" allowfullscreen></iframe>
       <div class="ph3d"><img src="images/thumb-3d-v2.jpg" alt="" style="width:70%;border-radius:20px"><p>Mô hình 3D chạy trong deck HTML<br><b>haitrinh.org/mo-hinh-3d/ca-map-ca-heo</b></p></div>
     </div>
   </div>
@@ -1317,7 +1318,7 @@ body.print #bgmBtn{display:none!important}
       <div class="card card-shark step" data-step="2" style="padding:26px 30px;margin-top:24px"><p class="lead">Bóng Lorenzini</p><p class="hero" style="margin:10px 0 6px">5 nV/cm</p><p class="sm">Điện trường siêu nhỏ của con mồi — dùng khi còn cách <b>dưới 1 m</b>.</p></div>
     </div>
   </div>
-  <aside class="notes">Đường bên chỉ có tác dụng ở cự ly gần (vài mét); ở xa cá mập dựa vào tai và mũi. 5 nV/cm = 5 phần tỉ vôn trên mỗi xăng-ti-mét. Cá mập đầu búa: đầu rộng như máy quét đáy biển, nhiều bóng Lorenzini hơn. Bước 2: chỗ con mồi vùi dưới cát sáng lên theo nhịp tim — tim đập và cơ co tạo điện trường yếu, cá mập "nhìn thấy" dù con mồi nằm im (vòng sáng là minh hoạ, mắt thường không thấy).</aside>
+  <aside class="notes">Đường bên chỉ có tác dụng ở cự ly gần (vài mét); ở xa cá mập dựa vào tai và mũi. 5 nV/cm = 5 phần tỉ vôn trên mỗi xăng-ti-mét. Cá mập đầu búa: đầu rộng như máy quét đáy biển, nhiều bóng Lorenzini hơn. Bước 2: chỗ con mồi vùi dưới cát sáng lên theo nhịp tim — tim đập và cơ co tạo điện trường yếu, cá mập "nhìn thấy" dù con mồi nằm im (vòng sáng là minh hoạ, mắt thường không thấy). Bước 2 có tiếng tim "bụp-bụp" trầm khoảng 15 giây rồi tự tắt; bấm vào vùng sáng để nghe lại. Hỏi: "Con mồi nằm im mà tim vẫn đập, cá mập có biết không?"</aside>
 </section>
 
 <!-- ================= 7b. VIDEO AMPULLAE ================= -->
@@ -1346,7 +1347,7 @@ body.print #bgmBtn{display:none!important}
       <div class="card card-dolphin step" data-step="3" style="margin-top:24px;padding:24px 28px"><p class="lead">🤯 Bất ngờ</p><p class="sm" style="margin-top:8px">Cá heo mũi chai &amp; cá heo Guiana có <b>hốc ria</b> trên mõm cảm nhận điện yếu — chỉ ở <b>cự ly rất gần</b>.</p></div>
     </div>
   </div>
-  <aside class="notes">Click phần mạnh nhất trên 100 kHz — tai người không nghe được. Hốc ria (vibrissal crypts) kém nhạy hơn bóng Lorenzini của cá mập rất nhiều. Tỷ số chưa chốt — chơi Mini-game B để quyết định. Hiệu ứng lặp 3 giây: sóng click bắn ra từ melon → chạm cá (loé sáng) → tiếng vang dội về hàm dưới → chạy theo hàm vào tai trong.</aside>
+  <aside class="notes">Click phần mạnh nhất trên 100 kHz — tai người không nghe được. Hốc ria (vibrissal crypts) kém nhạy hơn bóng Lorenzini của cá mập rất nhiều. Tỷ số chưa chốt — chơi Mini-game B để quyết định. Hiệu ứng lặp 3 giây: sóng click bắn ra từ melon → chạm cá (loé sáng) → tiếng vang dội về hàm dưới → chạy theo hàm vào tai trong. Vào slide là có tiếng sonar mô phỏng: "tách tách" bắn ra → "ping" khi chạm cá → tiếng vang nhỏ dội về; chạy 4 vòng (12 giây) rồi tự tắt, bấm vào ảnh để nghe lại. Tiếng thật trên 100 kHz, tai người không nghe được.</aside>
 </section>
 
 <!-- ================= 8b. VIDEO CÁ HEO SĂN MỒI ================= -->
@@ -1568,13 +1569,13 @@ body.print #bgmBtn{display:none!important}
   <div class="grid2">
     <div class="row" style="align-items:center"><img src="images/shark-jaw-v2.jpg" alt="Kính lúp soi hàm răng nhiều hàng của cá mập" style="width:380px;border-radius:50%">
       <div><p class="lead t-shark">Răng băng chuyền</p><p class="sm" style="margin-top:8px">Răng mọc trong lợi, gãy chiếc nào hàng sau trượt lên thay.</p>
-        <p class="hero step" data-step="1" style="font-size:80px;margin-top:14px">~8 ngày</p><p class="sm step" data-step="1">cá mập chanh thay răng mới (loài khác: vài ngày → vài tuần)</p></div></div>
+        <p class="hero step" data-step="1" style="font-size:80px;margin-top:14px">~8 ngày</p><p class="sm step" data-step="1">cá mập Chanh thay răng mới (loài khác: vài ngày → vài tuần)</p></div></div>
     <div class="row" style="align-items:center"><img src="images/denticles-v2.jpg" alt="Kính lúp soi vảy da hình răng li ti" style="width:380px;border-radius:50%">
       <div><p class="lead t-shark">Da vảy răng</p><p class="sm" style="margin-top:8px">Vảy nhỏ như răng li ti tạo rãnh — nước trượt êm.</p>
         <div class="box sm step" data-step="2" style="margin-top:14px">Cảm hứng cho áo bơi thi đấu <b>Speedo Fastskin</b> (năm 2000).</div></div></div>
   </div>
   <div class="box step" data-step="3" style="margin-top:36px;text-align:center">Cả đời cá mập mọc <b>hàng chục nghìn</b> chiếc răng — cá heo chỉ có <b>1 bộ răng</b>, gãy là mất!</div>
-  <aside class="notes">Không nói "8–10 ngày cho mọi loài": tốc độ thay răng khác nhau theo loài, cá mập chanh khoảng 8 ngày. Hỏi: "Răng cá heo dùng để nhai không?" — không, chỉ kẹp rồi nuốt.</aside>
+  <aside class="notes">Không nói "8–10 ngày cho mọi loài": tốc độ thay răng khác nhau theo loài, cá mập Chanh khoảng 8 ngày. Hỏi: "Răng cá heo dùng để nhai không?" — không, chỉ kẹp rồi nuốt.</aside>
 </section>
 
 <!-- ================= 16. VÒNG 4B ================= -->
@@ -1766,7 +1767,7 @@ body.print #bgmBtn{display:none!important}
       <div class="stat step" data-step="2">Cá mập gây chết người: <b class="t-num">&lt;10</b>/năm<br>Người giết cá mập: <b class="t-num">~100 triệu</b>/năm</div>
     </div>
   </div>
-  <aside class="notes">Bấm → 3 lần: (1) cá mập biến mất, domino đổ dần trong khoảng 3 giây; (2) lưới, cắt vây và rác, hiện con số; (3) tiếng ồn tàu làm nhiễu sonar cá heo. Trước bước 1, hỏi "Mất cá mập thì rạn sẽ ra sao?" để học sinh gõ sẵn dự đoán. Muốn cho thấy rạn có thể hồi phục: bấm "💚 Bảo vệ cá mập" hoặc kéo thanh cá mập lên lại. Chuỗi domino là khả năng, mỗi vùng biển diễn ra khác nhau, nên luôn nói "có thể". Khoảng 100 triệu cá mập bị giết mỗi năm, chủ yếu vì vây và đánh bắt vô tình.</aside>
+  <aside class="notes">Bấm → 3 lần: (1) cá mập biến mất, domino đổ dần trong khoảng 3 giây; (2) lưới, cắt vây và rác, hiện con số; (3) tiếng ồn tàu làm nhiễu sonar cá heo — có tiếng máy tàu rền khoảng 15 giây rồi nhỏ dần; bấm nút "🚢 Tiếng ồn tàu" hai lần để nghe lại. Trước bước 1, hỏi "Mất cá mập thì rạn sẽ ra sao?" để học sinh gõ sẵn dự đoán. Muốn cho thấy rạn có thể hồi phục: bấm "💚 Bảo vệ cá mập" hoặc kéo thanh cá mập lên lại. Chuỗi domino là khả năng, mỗi vùng biển diễn ra khác nhau, nên luôn nói "có thể". Khoảng 100 triệu cá mập bị giết mỗi năm, chủ yếu vì vây và đánh bắt vô tình.</aside>
 </section>
 
 <!-- ================= 22. BẢNG ĐIỂM ================= -->
@@ -2254,12 +2255,16 @@ function toggleAnim(){const off=document.documentElement.classList.toggle('noani
 document.querySelectorAll('.cmp').forEach(c=>[...c.children].forEach((e,i)=>{
   if(e.classList.contains('step')&&!e.dataset.anim&&i%3)e.dataset.anim=i%3===1?'left':'right';}));
 document.querySelectorAll('.dom').forEach(d=>d.querySelectorAll('figure.step').forEach((f,i)=>f.style.setProperty('--i',i)));
+/* 29/11: mọi khối hiện lên đều "nảy" như slide 2 (5 Luật Biển); thẻ phe vẫn trượt từ hai bên. Slide neo, bể cá, bìa có hiệu ứng riêng nên bỏ qua */
 document.querySelectorAll('.step:not([data-anim])').forEach(e=>{
+  if(e.closest('.anchor,.fb,.cover')||e.hidden)return;
   if(e.matches('.card-shark,.dom figure'))e.dataset.anim='left';
   else if(e.matches('.card-dolphin'))e.dataset.anim='right';
-  else if(e.matches('.ans,.score,.pin,.num > b')||e.querySelector(':scope > p > .chip'))e.dataset.anim='pop';
-  else if(e.matches('.band,.box'))e.dataset.anim='wipe';
+  else e.dataset.anim='pop';
 });
+/* khối rộng nảy nhẹ hơn để không giật cả màn hình */
+function popSize(s){s.querySelectorAll('.step[data-anim=pop]').forEach(e=>{const w=e.offsetWidth;
+  if(w>1100)e.style.setProperty('--pop','.88');else if(w>700)e.style.setProperty('--pop','.78');else e.style.removeProperty('--pop');});}
 
 // số chạy tăng dần: số đầu tiên trong .hero / .t-num (bỏ phân số và số nhỏ hơn 5)
 const NUM_RE=/^(\D*)(\d+)(?![\d.,]*\/|[.,]\d)([\s\S]*)$/;
@@ -2295,7 +2300,7 @@ function go(i,atEnd){
     busy=false;
     slides[from].classList.remove('active');
     slides[from].querySelectorAll('video').forEach(v=>v.pause());
-    cur=i; s.classList.add('active');
+    cur=i; s.classList.add('active'); stopLoops(); popSize(s);
     s._enter=true; setStep(s, atEnd?maxStep(s):0); s._enter=false;
     history.replaceState(null,'','#'+(cur+1));
     {const jc=document.getElementById('jumpCur');if(jc)jc.textContent=cur+1;}
@@ -2424,7 +2429,7 @@ function addPt(team,d){const v=getPts();v[team]=Math.max(0,v[team]+d);try{localS
 const SFX_KEY='ht_deck_sfx';
 let sfxOff=false;try{sfxOff=localStorage.getItem(SFX_KEY)==='off';}catch(_){}
 function sfxOn(){return !sfxOff&&!isPrint;}
-function toggleSfx(){sfxOff=!sfxOff;try{localStorage.setItem(SFX_KEY,sfxOff?'off':'on');}catch(_){}
+function toggleSfx(){sfxOff=!sfxOff;try{localStorage.setItem(SFX_KEY,sfxOff?'off':'on');}catch(_){}if(sfxOff)stopLoops();
   toast(sfxOff?'🔇 Âm thanh hiệu ứng: TẮT · bấm M để bật lại':'🔊 Âm thanh hiệu ứng: BẬT');}
 let NB=null;
 function noise(c){if(!NB){const n=Math.floor(c.sampleRate*1.5);NB=c.createBuffer(1,n,c.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;}
@@ -2451,6 +2456,71 @@ const SFX={
       o.connect(g).connect(out);o.start(t);o.stop(t+l+.4);});});
     [523.25,659.25,783.99].forEach(fr=>{const t=c.currentTime+d+.42,o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=fr;env(g,t,.02,vol*.8,1.3);o.connect(g).connect(out);o.start(t);o.stop(t+1.4);});}catch(_){}}
 };
+/* ---- 29/11: âm thanh nền theo slide (tim đập 1A, sonar 1B, tàu Domino). Tự tắt khi rời slide hoặc bấm M ---- */
+const LOOPS=new Set();
+function stopLoops(){[...LOOPS].forEach(l=>l.stop());}
+/* gọi schedule(c,out,t,n) cho từng chu kỳ, lên lịch trước 0,5 giây; trả về đối tượng có stop() */
+function loopSfx(period,count,schedule){
+  if(!sfxOn())return null;
+  try{
+    const c=ac(),out=c.createGain();out.connect(c.destination);
+    const t0=c.currentTime+.05;let n=0,h=null,done=false;
+    const L={t0,stop(){if(done)return;done=true;clearInterval(h);LOOPS.delete(L);
+      const t=c.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(0,t+.3);
+      setTimeout(()=>{try{out.disconnect();}catch(_){}},500);}};
+    const pump=()=>{while(n<count&&t0+n*period<c.currentTime+.5){schedule(c,out,t0+n*period,n);n++;}
+      if(n>=count){clearInterval(h);h=setTimeout(()=>L.stop(),(t0+count*period-c.currentTime)*1000+300);}};
+    LOOPS.add(L);h=setInterval(pump,150);pump();return L;
+  }catch(_){return null;}
+}
+/* cho hiệu ứng hình chạy lại từ đầu, khớp với âm thanh */
+function restartAnims(el){if(!el)return;try{el.getAnimations({subtree:true}).forEach(a=>{a.currentTime=0;});}catch(_){}}
+function clickBurst(c,out,t,n,gap,vol,hp,lpf){ // chuỗi tiếng "tách" ngắn
+  const len=Math.floor(c.sampleRate*.004),b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(len/5));
+  const f=c.createBiquadFilter();f.type='highpass';f.frequency.value=hp;const g=c.createGain();g.gain.value=vol;
+  let last=f;if(lpf){const l=c.createBiquadFilter();l.type='lowpass';l.frequency.value=lpf;f.connect(l);last=l;}
+  last.connect(g).connect(out);
+  for(let i=0;i<n;i++){const s=c.createBufferSource();s.buffer=b;s.connect(f);s.start(t+i*gap);}
+}
+/* tim con mồi dưới cát: "bụp-bụp" trầm, nghe như qua lớp cát (khớp vòng sáng nhịp 1,3 giây) */
+function heartbeat(){
+  return loopSfx(1.3,12,(c,out,t,n)=>{
+    const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=480;lp.connect(out);
+    const fade=n>=9?(12-n)/4:1;
+    [[.075,1],[.295,.62]].forEach(([dt,a])=>{const tt=t+dt,vol=a*fade;
+      [[1,.9],[2,.38],[3,.14]].forEach(([h,v])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';
+        o.frequency.setValueAtTime(92*h,tt);o.frequency.exponentialRampToValueAtTime(50*h,tt+.12);
+        g.gain.setValueAtTime(.0001,tt);g.gain.exponentialRampToValueAtTime(v*vol*.6,tt+.012);g.gain.exponentialRampToValueAtTime(.0001,tt+.24);
+        o.connect(g).connect(lp);o.start(tt);o.stop(tt+.26);});});
+  });
+}
+/* sonar cá heo: chuỗi click bắn ra → "ping" khi chạm cá (0,95 giây) → tiếng vang dội về nhỏ hơn (khớp vòng 3 giây) */
+function sonarSfx(){
+  return loopSfx(3,4,(c,out,t)=>{
+    clickBurst(c,out,t,10,.038,.55,2600);
+    const dl=c.createDelay(1);dl.delayTime.value=.17;const fb=c.createGain();fb.gain.value=.32;dl.connect(fb).connect(dl);dl.connect(out);
+    [[1760,.2],[3520,.05]].forEach(([fr,v])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=fr;
+      g.gain.setValueAtTime(.0001,t+.95);g.gain.exponentialRampToValueAtTime(v,t+.96);g.gain.exponentialRampToValueAtTime(.0001,t+1.75);
+      o.connect(g);g.connect(out);g.connect(dl);o.start(t+.95);o.stop(t+1.8);});
+    clickBurst(c,out,t+1.08,10,.04,.2,1800,5000);
+    const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=990;env(g,t+2.7,.006,.06,.12);o.connect(g).connect(out);o.start(t+2.7);o.stop(t+2.85);
+  });
+}
+/* tiếng ồn tàu: máy rền trầm + chân vịt đập nhịp + tiếng sủi bọt; tăng dần, giữ ~13 giây rồi nhỏ dần */
+function boatSfx(){
+  return loopSfx(17,1,(c,out,t)=>{
+    const m=c.createGain();m.connect(out);
+    m.gain.setValueAtTime(.0001,t);m.gain.exponentialRampToValueAtTime(1,t+1.6);m.gain.setValueAtTime(1,t+13.5);m.gain.exponentialRampToValueAtTime(.0001,t+16.8);
+    const am=c.createGain();am.gain.value=.65;am.connect(m);
+    const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=7.4;lg.gain.value=.35;lfo.connect(lg).connect(am.gain);
+    const n1=noise(c);n1.loop=true;const f1=c.createBiquadFilter();f1.type='lowpass';f1.frequency.value=150;const g1=c.createGain();g1.gain.value=1.1;n1.connect(f1).connect(g1).connect(m);
+    const f2=c.createBiquadFilter();f2.type='lowpass';f2.frequency.value=280;f2.connect(am);
+    [[46,.22],[92,.12],[138,.05]].forEach(([fr,v])=>{const o=c.createOscillator(),g=c.createGain();o.type='sawtooth';o.frequency.value=fr;g.gain.value=v;o.connect(g).connect(f2);o.start(t);o.stop(t+17);});
+    const n2=noise(c);n2.loop=true;const f3=c.createBiquadFilter();f3.type='bandpass';f3.frequency.value=2600;f3.Q.value=.7;const g3=c.createGain();g3.gain.value=.07;n2.connect(f3).connect(g3).connect(am);
+    lfo.start(t);lfo.stop(t+17);n1.start(t,Math.random());n1.stop(t+17);n2.start(t,Math.random());n2.stop(t+17);
+  });
+}
 /* hạt: toạ độ theo khung slide 1920×1080; bay có lực cản + trọng lực, tự xoá */
 function pos(s,el){const sr=s.getBoundingClientRect(),r=el.getBoundingClientRect(),k=sr.width/1920||1;return [(r.left+r.width/2-sr.left)/k,(r.top+r.height/2-sr.top)/k];}
 function fx(s,x,y,o){
@@ -2628,7 +2698,7 @@ function poseRun(s){if(!animOn())return;SFX.whoosh(.1,.6,.2);
   cd.addEventListener('click',close);
   s._onStep=k=>{if(k===0&&s._enter){stop();close();}};
   draw();})();
-function slideFx(s){const f=s.dataset.fx;if(f==='board')boardRun(s);else if(f==='end')endRun(s);else if(f==='team')teamRun(s);else if(f==='anchor')anchorRun(s);else if(f==='pose')poseRun(s);}
+function slideFx(s){const f=s.dataset.fx;if(f==='board')boardRun(s);else if(f==='end')endRun(s);else if(f==='team')teamRun(s);else if(f==='anchor')anchorRun(s);else if(f==='pose')poseRun(s);else if(f==='sonar'&&s._sonar)s._sonar();}
 slides[0]._onStep=k=>{const s=slides[0];if(k===1&&!s._enter)coverFight(s);else if(k===0)s.classList.remove('fight');};
 
 /* ---- cửa sổ ghi chú cho chú Chình (phím P) ---- */
@@ -2735,7 +2805,10 @@ function initReef(root){
     });
   }
   function setNet(on){st.net=on;net.style.opacity=on?1:0;bNet.classList.toggle('on',on);}
-  function setNoise(on){st.noise=on;noisefx.style.opacity=on?1:0;bNoise.classList.toggle('on',on);root.classList.toggle('noise',on);}
+  function setNoise(on){const was=st.noise;st.noise=on;noisefx.style.opacity=on?1:0;bNoise.classList.toggle('on',on);root.classList.toggle('noise',on);
+    // âm thanh tàu: chỉ phát khi chú bấm (bước 3 hoặc nút), không phát khi vừa vào slide
+    if(on&&!was&&slide.classList.contains('active')&&!slide._enter){if(slide._boat)slide._boat.stop();slide._boat=boatSfx();}
+    else if(!on&&slide._boat){slide._boat.stop();slide._boat=null;}}
   function applyStep(k,instant){
     msg.innerHTML=MSG[Math.min(k,3)];
     setNet(k>=2);setNoise(k>=3);
@@ -2773,6 +2846,18 @@ function initReef(root){
     requestAnimationFrame(frame);})(last);
 }
 document.querySelectorAll('.reef').forEach(initReef);
+})();
+/* 29/11: tim con mồi (Vòng 1A, bước 2) và sonar (Vòng 1B). Bấm vào vùng sáng / ảnh để nghe lại */
+(function(){
+  const s1=slides.find(x=>x.dataset.title&&x.dataset.title.startsWith('Vòng 1A')),ef=s1&&s1.querySelector('.efield');
+  if(ef){const play=()=>{if(s1._hb)s1._hb.stop();restartAnims(ef);s1._hb=heartbeat();};
+    const prev=s1._onStep;s1._onStep=k=>{if(prev)prev(k);
+      if(k>=2&&!s1._enter)play();else if(k<2&&s1._hb){s1._hb.stop();s1._hb=null;}};
+    ef.title='Bấm để nghe lại nhịp tim';ef.addEventListener('click',play);}
+  const s2=slides.find(x=>x.dataset.title&&x.dataset.title.startsWith('Vòng 1B')),sn=s2&&s2.querySelector('.sonar');
+  if(sn){const fig=sn.closest('.fig');s2.dataset.fx='sonar';
+    s2._sonar=()=>{if(s2._sn)s2._sn.stop();restartAnims(sn);s2._sn=sonarSfx();};
+    fig.style.cursor='pointer';fig.title='Bấm để nghe lại sonar';fig.addEventListener('click',()=>s2._sonar());}
 })();
 
 /* ---- Slide 2: thẻ Chuông biển hiện thì kêu TING ---- */

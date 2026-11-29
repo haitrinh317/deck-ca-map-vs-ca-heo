@@ -1,0 +1,2544 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Cá mập hay cá heo? So sánh cá và thú biển – Mô hình 3D</title>
+  <meta name="description" content="Mô hình 3D so sánh cá mập vây đen rạn san hô (cá) và cá heo mũi chai Ấn Độ – Thái Bình Dương (thú): cách bơi, bộ xương, hô hấp, camera nhiệt, da, giác quan, răng, sinh sản và trò chơi Cá hay Thú?" />
+  <link rel="stylesheet" href="./assets/models-3d.css?v=20261121-1" />
+  <script src="./assets/tablet-drawer.js?v=20261126-1" defer></script>
+  <script src="./assets/three.r128.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; font-family: 'Inter', sans-serif; }
+    html, body { height: 100%; }
+    body { margin: 0; height: 100dvh; background: #020814; color: #f8fafc; overflow: hidden; touch-action: manipulation; -webkit-text-size-adjust: 100%; display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; }
+    button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+
+    /* Bố cục: dọc = sân khấu trên / bảng dưới; ngang = sân khấu 2/3 trái, bảng 1/3 phải */
+    #app { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
+    #stageWrap { flex: 1.42 1 0; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+    #panel { flex: 1 1 0; min-height: 0; border-top: 1px solid rgba(56, 189, 248, 0.2); overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+    @media (orientation: landscape) and (min-width: 720px) {
+      #app { flex-direction: row; }
+      #stageWrap { flex: 2.05 1 0; }
+      #panel { flex: 1 1 0; max-width: 430px; border-top: 0; border-left: 1px solid rgba(56, 189, 248, 0.2); }
+    }
+    @media (orientation: portrait) and (min-width: 700px) {
+      #stageWrap { flex: 1.3 1 0; }
+      #panel { display: grid; grid-template-columns: 1fr 1fr; align-content: start; align-items: start; }
+      #panel > .full-row { grid-column: span 2; }
+    }
+
+    .glass-panel { background: rgba(3, 13, 28, 0.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(56, 189, 248, 0.2); }
+    header.glass-panel { border-left: 0; border-right: 0; border-top: 0; position: relative; z-index: 20; padding: 6px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; row-gap: 5px; scrollbar-width: none; }
+    header::-webkit-scrollbar, .no-bar::-webkit-scrollbar { display: none; }
+    .no-bar { scrollbar-width: none; }
+    /* không đủ chỗ cho cả tiêu đề (≥ 250px) và hàng nút thì hàng nút xuống dòng, không đè lên nút Danh mục */
+    .hrow { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 250px; }
+    .tools { display: flex; align-items: center; gap: 5px; flex-shrink: 0; margin-left: auto; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+    .tools::-webkit-scrollbar { display: none; }
+    .logo { width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #64748b, #0ea5e9 55%, #22d3ee); border: 1px solid rgba(255,255,255,.2); box-shadow: 0 6px 16px rgba(14,165,233,.25); }
+    .ttl { min-width: 0; }
+    .ttl h1 { margin: 0; font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ttl p { margin: 0; font-size: 10.5px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    @media (max-width: 1180px) { .ttl p { display: none; } }
+    @media (max-width: 640px) { .ttl h1 { font-size: 12.5px; } .logo { display: none; } }
+
+    .tbtn { padding: 6px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; background: rgba(15, 23, 42, 0.85); color: #cbd5e1; border: 1px solid rgba(51, 65, 85, 0.9); transition: background-color .15s, color .15s, border-color .15s; white-space: nowrap; }
+    .tbtn:hover { background: rgba(30, 41, 59, 0.95); color: #fff; }
+    .tbtn .dot { width: 8px; height: 8px; border-radius: 9999px; background: #475569; transition: background-color .15s, box-shadow .15s; }
+    .tbtn.on { border-color: rgba(56, 189, 248, 0.6); color: #e0f2fe; background: rgba(8, 47, 73, 0.78); }
+    .tbtn.on .dot { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
+    .tbtn.hide { display: none; }
+
+    #stage { flex: 1 1 0; min-height: 0; overflow: hidden; touch-action: none; cursor: grab; position: relative; }
+    #stage.dragging { cursor: grabbing; }
+    #stage > canvas { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; display: block !important; z-index: 1 !important; }
+    #pins { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 15; }
+    .ov { position: absolute; z-index: 20; }
+    .pill { border-radius: 9999px; padding: 4px 12px; font-size: 11.5px; color: #e2e8f0; display: flex; align-items: center; gap: 7px; pointer-events: none; }
+    .pill .led { width: 8px; height: 8px; border-radius: 9999px; background: var(--c, #38bdf8); box-shadow: 0 0 8px var(--c, #38bdf8); }
+    .pill b { color: var(--c, #7dd3fc); font-weight: 700; }
+    .hide { display: none !important; }
+
+    #splitDivider { position: absolute; top: 0; bottom: 0; left: 60%; width: 2px; background: linear-gradient(180deg, rgba(56,189,248,0.15), rgba(250,204,21,0.6), rgba(56,189,248,0.15)); box-shadow: 0 0 16px rgba(250, 204, 21, 0.35); pointer-events: none; z-index: 12; }
+    #closeTag { top: 10px; }
+
+    .pin { position: absolute; left: 0; top: 0; pointer-events: auto; cursor: pointer; will-change: transform, opacity; transition: opacity .2s; white-space: nowrap; z-index: 15; }
+    .pin.hide { opacity: 0 !important; pointer-events: none; display: block !important; }
+    .pin-badge { padding: 2.5px 8px; border-radius: 9999px; font-size: 10.5px; font-weight: 600; color: #f8fafc; background: rgba(2, 8, 23, 0.84); border: 1px solid var(--c, #38bdf8); box-shadow: 0 3px 10px rgba(0,0,0,.5); display: inline-flex; align-items: center; gap: 4.5px; transition: transform .15s, background-color .15s, box-shadow .15s; }
+    .pin:hover .pin-badge, .pin.active .pin-badge { transform: scale(1.09); background: color-mix(in srgb, var(--c, #38bdf8) 34%, rgba(2, 8, 23, 0.96)); box-shadow: 0 0 16px color-mix(in srgb, var(--c, #38bdf8) 55%, transparent); }
+    .pin-badge i { width: 7px; height: 7px; border-radius: 9999px; background: var(--c, #38bdf8); display: inline-block; box-shadow: 0 0 6px var(--c, #38bdf8); }
+    .pin-badge b.zm { font-size: 9px; opacity: 0.75; margin-left: 1px; font-weight: 700; color: #bae6fd; }
+
+    #modeChips { border-left: 0; border-right: 0; border-bottom: 0; padding: 6px 10px; display: flex; align-items: center; gap: 6px; overflow-x: auto; position: relative; z-index: 20; }
+    .lbl { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: #64748b; font-weight: 700; flex: none; }
+    .chip { flex: none; padding: 5px 11px; border-radius: 9999px; font-size: 12px; font-weight: 600; color: #cbd5e1; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(51, 65, 85, 0.9); transition: border-color .15s, background-color .15s, color .15s, box-shadow .15s; }
+    .chip kbd { font: 700 10px/1 ui-monospace, monospace; padding: 2px 4px; border-radius: 4px; background: rgba(51,65,85,.7); color: #e2e8f0; margin-right: 5px; }
+    .chip:hover { border-color: var(--c); color: #fff; }
+    .chip.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 24%, rgba(15,23,42,.92)); color: #fff; box-shadow: 0 0 14px color-mix(in srgb, var(--c) 35%, transparent); }
+
+    .zbox { right: 10px; bottom: 10px; display: flex; gap: 6px; }
+    .zbtn { width: 34px; height: 34px; border-radius: 10px; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; background: rgba(3, 13, 28, 0.88); color: #e2e8f0; border: 1px solid rgba(56, 189, 248, 0.35); box-shadow: 0 4px 12px rgba(0,0,0,0.45); transition: background-color .15s, border-color .15s; }
+    .zbtn:active, .zbtn:hover { background: rgba(14, 116, 144, 0.85); color: #fff; border-color: #38bdf8; }
+
+    /* Thang nhiệt độ (camera nhiệt) */
+    #heatLegend { left: 10px; bottom: 10px; border-radius: 12px; padding: 7px 10px 6px; width: min(300px, 46%); pointer-events: none; }
+    #heatLegend .bar { height: 10px; border-radius: 9999px; background: linear-gradient(90deg, #05001f 0%, #3b0a5e 17%, #b0105a 37%, #ff5a00 58%, #ffd02a 77%, #fffbe6 100%); }
+    #heatLegend .tk { position: relative; height: 26px; font-size: 10px; color: #cbd5e1; }
+    #heatLegend .tk span { position: absolute; top: 2px; transform: translateX(-50%); white-space: nowrap; text-align: center; line-height: 1.15; }
+    #heatLegend .tk span::before { content: ''; display: block; width: 1px; height: 4px; background: #94a3b8; margin: 0 auto 1px; }
+
+    /* Trò chơi Cá hay Thú */
+    #gameQ { top: 10px; left: 50%; transform: translateX(-50%); border-radius: 14px; padding: 7px 16px; text-align: center; pointer-events: none; max-width: 92%; }
+    #gameQ .n { font-size: 10.5px; color: #94a3b8; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+    #gameQ .t { font-size: 20px; font-weight: 800; color: #fff; }
+    #gameQ .s { font-size: 11px; color: #94a3b8; font-style: italic; }
+    #gameBtns { bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; }
+    .gbtn { min-width: 118px; padding: 11px 18px; border-radius: 14px; font-size: 17px; font-weight: 800; color: #fff; border: 2px solid var(--c); background: color-mix(in srgb, var(--c) 30%, rgba(2,8,23,.9)); box-shadow: 0 8px 24px rgba(0,0,0,.45), 0 0 18px color-mix(in srgb, var(--c) 35%, transparent); transition: transform .12s, background-color .15s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .gbtn:hover { transform: translateY(-2px); background: color-mix(in srgb, var(--c) 48%, rgba(2,8,23,.9)); }
+    .gbtn kbd { font: 700 11px/1 ui-monospace, monospace; padding: 3px 5px; border-radius: 5px; background: rgba(255,255,255,.16); }
+    .gbtn.ghost { min-width: 0; font-size: 14px; padding: 9px 14px; }
+    #gameVerdict { top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 28px; font-weight: 900; padding: 10px 22px; border-radius: 18px; pointer-events: none; opacity: 0; transition: opacity .25s, transform .25s; }
+    #gameVerdict.show { opacity: 1; transform: translate(-50%, -140%); }
+
+    /* Bảng thông tin */
+    .card { border-radius: 14px; border: 1px solid rgba(51, 65, 85, 0.75); background: rgba(2, 10, 24, 0.7); padding: 11px 12px; font-size: 12.5px; line-height: 1.55; color: #cbd5e1; }
+    .card h2 { margin: 2px 0 6px; font-size: 15px; font-weight: 800; color: #fff; line-height: 1.3; }
+    .card h3 { margin: 0 0 4px; font-size: 13.5px; font-weight: 700; color: #fff; }
+    .card p { margin: 0 0 6px; }
+    .card ul { margin: 0; padding-left: 0; list-style: none; }
+    .card li { position: relative; padding-left: 15px; margin: 3px 0; }
+    .card li::before { content: ''; position: absolute; left: 3px; top: 8px; width: 6px; height: 6px; border-radius: 9999px; background: var(--b, #38bdf8); }
+    .card b { color: #f1f5f9; }
+    .kick { font-size: 10px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--c, #38bdf8); }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .sp { border-radius: 10px; padding: 7px 9px; border: 1px solid; font-size: 12px; line-height: 1.45; }
+    .sp.sh { border-color: rgba(251, 191, 36, .45); background: rgba(120, 53, 15, .22); }
+    .sp.dp { border-color: rgba(56, 189, 248, .45); background: rgba(8, 47, 73, .35); }
+    .sp .h { font-weight: 800; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 2px; }
+    .sp.sh .h { color: #fcd34d; } .sp.dp .h { color: #7dd3fc; }
+    .note { font-size: 11px; color: #94a3b8; margin-top: 6px; }
+    .row-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .live { margin-top: 8px; padding: 7px 10px; border-radius: 10px; background: rgba(15, 23, 42, .85); border: 1px solid rgba(51, 65, 85, .8); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .live b { color: #7dd3fc; }
+
+    table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 11.5px; line-height: 1.4; }
+    table.cmp th { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; text-align: left; padding: 4px 6px; color: #64748b; }
+    table.cmp th.sh { color: #fcd34d; } table.cmp th.dp { color: #7dd3fc; }
+    table.cmp td { padding: 5px 6px; vertical-align: top; border-top: 1px solid rgba(51, 65, 85, .5); color: #cbd5e1; transition: background-color .2s; }
+    table.cmp td:first-child { font-weight: 700; color: #94a3b8; white-space: nowrap; }
+    table.cmp tr.on td { background: rgba(14, 116, 144, .28); color: #fff; }
+    table.cmp tr.on td:first-child { color: #67e8f9; box-shadow: inset 3px 0 0 #22d3ee; }
+
+    .evo { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 6px 0; font-size: 12px; }
+    .evo .y { font-weight: 800; color: #fcd34d; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .lnk { color: #67e8f9; font-weight: 700; text-decoration: none; border-bottom: 1px dashed rgba(103, 232, 249, .6); }
+    .lnk:hover { color: #fff; }
+
+    #clueList li { margin: 5px 0; }
+    .score { font-size: 13px; font-weight: 800; color: #fde68a; }
+
+    .back-hub-btn { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 9px; background: linear-gradient(135deg, rgba(6, 182, 212, 0.28), rgba(2, 132, 199, 0.38)); border: 1.5px solid rgba(34, 211, 238, 0.7); color: #ecfeff; font-size: 12px; font-weight: 700; letter-spacing: 0.01em; text-decoration: none; box-shadow: 0 0 16px rgba(6, 182, 212, 0.28); transition: background-color .2s, border-color .2s, box-shadow .2s, transform .2s; flex-shrink: 0; white-space: nowrap; }
+    .back-hub-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+    @media (min-width: 640px) { .back-hub-btn { gap: 7px; padding: 7px 14px; border-radius: 10px; font-size: 13px; } }
+    .back-hub-btn:hover { background: linear-gradient(135deg, rgba(6, 182, 212, 0.48), rgba(2, 132, 199, 0.58)); border-color: #67e8f9; color: #ffffff; box-shadow: 0 0 22px rgba(34, 211, 238, 0.5); transform: translateX(-2px); }
+    html.is-embed .back-hub-btn { display: none !important; }
+
+    @media (pointer: coarse) {
+      .chip { padding: 7px 12px; }
+      .tbtn { padding: 7px 11px; }
+      .pin-badge { padding: 4px 10px !important; font-size: 11px !important; }
+    }
+    @media (max-width: 560px) {
+      .tbtn .tx { display: none; }
+      #gameQ .t { font-size: 17px; }
+      .gbtn { min-width: 96px; font-size: 15px; padding: 9px 12px; }
+    }
+
+    /* Chế độ trình chiếu (máy chiếu / TV lớp học): chữ và nhãn to hơn */
+    html.present #panel { max-width: 500px; }
+    html.present #panel > * { zoom: 1.18; }
+    html.present header { zoom: 1.08; }
+    html.present #modeChips { zoom: 1.16; }
+    html.present .pin-badge { font-size: 14px !important; padding: 5px 12px !important; }
+    html.present .pin-badge i { width: 9px; height: 9px; }
+    html.present .ov { zoom: 1.2; }
+    #helpOverlay { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; background: rgba(2, 8, 20, 0.72); }
+    #helpOverlay.hide { display: none; }
+    #helpOverlay .hcard { background: rgba(15, 23, 42, 0.97); border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 16px; padding: 18px 22px; max-width: 600px; width: calc(100% - 32px); box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+    #helpOverlay .hhead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 15px; font-weight: 800; color: #fff; }
+    #helpOverlay ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; margin: 0; padding: 0; list-style: none; }
+    @media (max-width: 560px) { #helpOverlay ul { grid-template-columns: 1fr; } }
+    #helpOverlay kbd { display: inline-block; min-width: 26px; padding: 2px 7px; margin-right: 6px; border-radius: 6px; border: 1px solid #475569; background: #1e293b; font: 600 12.5px/1.4 ui-monospace, monospace; color: #e2e8f0; text-align: center; }
+    #helpOverlay li { display: flex; align-items: center; gap: 4px; padding: 3px 0; font-size: 13.5px; color: #cbd5e1; }
+    #helpOverlay .hn { font-size: 12px; color: #94a3b8; margin: 8px 0 0; }
+    #glErr { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; font-size: 14px; color: #fecaca; z-index: 40; }
+  </style>
+  <script>if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.classList.add('is-embed');</script>
+</head>
+<body>
+
+  <header class="glass-panel">
+    <div class="hrow">
+      <a href="/mo-hinh-3d" target="_top" title="Quay lại Danh mục Mô hình 3D" class="back-hub-btn">
+        <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+        <span>Danh mục 3D</span>
+      </a>
+      <div class="logo" aria-hidden="true">
+        <svg width="20" height="20" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M2 13c3-4 8-6 13-5l3-4 1 5c2 1 3 2 3 3-2 2-6 4-11 3l-3 3-1-4c-2-.4-4-1-5-1z"/><circle cx="17.5" cy="11" r=".6" fill="#fff"/></svg>
+      </div>
+      <div class="ttl">
+        <h1>Cá mập vây đen &amp; Cá heo mũi chai: Cá hay Thú?</h1>
+        <p>Cùng dáng thoi, khác hẳn bên trong: đuôi, xương, hô hấp, thân nhiệt, da, giác quan, răng, sinh sản</p>
+      </div>
+    </div>
+    <div class="tools">
+      <button id="btnLabels" class="tbtn on" type="button" title="Hiện/ẩn nhãn (phím L)"><span class="dot"></span><span class="tx">Nhãn</span></button>
+      <button id="btnPause" class="tbtn" type="button" title="Tạm dừng / chạy tiếp (phím Space)"><span class="dot"></span><span class="tx">Dừng</span></button>
+      <button id="btnSlow" class="tbtn" type="button" title="Quay chậm ×0,25 (phím S)"><span class="dot"></span><span class="tx">Chậm</span></button>
+      <button id="btnBack" class="tbtn" type="button" title="Nhìn từ phía sau đuôi (phím B)"><span class="dot"></span><span class="tx">Nhìn sau</span></button>
+      <button id="btnReset" class="tbtn" type="button" title="Góc nhìn chuẩn (phím R)">⟲</button>
+      <button id="btnPresent" class="tbtn" type="button" title="Chế độ trình chiếu: chữ to cho máy chiếu (phím P)"><span class="dot"></span><span class="tx">Trình chiếu</span></button>
+      <button id="btnFull" class="tbtn" type="button" title="Toàn màn hình (phím F)">⛶</button>
+      <button id="btnHelp" class="tbtn" type="button" title="Phím tắt cho giáo viên (phím ?)">⌨</button>
+    </div>
+  </header>
+
+  <main id="app">
+    <section id="stageWrap">
+      <div id="stage">
+        <div id="splitDivider" class="hide"></div>
+        <div id="pins"></div>
+
+        <div id="modePill" class="ov glass-panel pill" style="top:10px;left:10px">
+          <span class="led"></span><b id="pillMode">Bơi</b><span style="color:#64748b">·</span><span id="pillStatus">Đang bơi</span>
+        </div>
+        <div id="closeTag" class="ov glass-panel pill hide" style="--c:#facc15"><span class="led"></span><b id="closeTitle">Cận cảnh</b></div>
+        <div id="breathPill" class="ov glass-panel pill hide" style="top:44px;left:10px;--c:#7dd3fc"><span class="led"></span><span>Lần thở tới sau <b id="breathIn">8 s</b></span><span style="color:#64748b">·</span><span>đã thở <b id="breathN">0</b> lần</span></div>
+
+        <div id="heatLegend" class="ov glass-panel hide">
+          <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;color:#e2e8f0;margin-bottom:4px"><span>Camera nhiệt</span><span style="color:#94a3b8;font-weight:600">nước biển 28 °C</span></div>
+          <div class="bar"></div>
+          <div class="tk">
+            <span style="left:0%">26</span><span style="left:16.7%">28<br>nước</span><span style="left:33.3%">30</span><span style="left:62.5%">33,5<br>vây</span><span style="left:91.7%">37<br>lõi</span><span style="left:100%">38 °C</span>
+          </div>
+        </div>
+
+        <div id="gameQ" class="ov glass-panel hide"><div class="n" id="gameNum">Câu 1/7</div><div class="t" id="gameName">Cá đuối</div><div class="s" id="gameSci"></div></div>
+        <div id="gameVerdict" class="ov glass-panel"></div>
+        <div id="gameBtns" class="ov hide">
+          <button id="btnFish" class="gbtn" type="button" style="--c:#f59e0b"><kbd>A</kbd>Cá</button>
+          <button id="btnMammal" class="gbtn" type="button" style="--c:#0ea5e9"><kbd>D</kbd>Thú</button>
+          <button id="btnNext" class="gbtn ghost hide" type="button" style="--c:#22c55e">Câu tiếp <kbd>N</kbd></button>
+        </div>
+
+        <div class="ov zbox">
+          <button id="btnZoomIn" type="button" class="zbtn" title="Phóng to (+)">+</button>
+          <button id="btnZoomOut" type="button" class="zbtn" title="Thu nhỏ (−)">−</button>
+          <button id="btnZoomReset" type="button" class="zbtn" style="font-size:13px" title="Góc nhìn chuẩn">⟲</button>
+        </div>
+      </div>
+
+      <div id="modeChips" class="glass-panel no-bar"><span class="lbl">Chế độ</span></div>
+    </section>
+
+    <aside id="panel" class="glass-panel" style="border-radius:0;border-right:0;border-bottom:0">
+      <div id="modeCard" class="card full-row">
+        <div class="kick" id="modeKick">Chế độ 1/7</div>
+        <h2 id="modeTitle"></h2>
+        <div id="modeBody"></div>
+        <div id="modeExtra"></div>
+      </div>
+
+      <div id="inspCard" class="card">
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline">
+          <span class="kick" id="inspKick" style="--c:#34d399">Nhấp nhãn 3D để xem chi tiết</span>
+        </div>
+        <h3 id="inspTitle" style="margin-top:3px">Cùng dáng, khác lớp</h3>
+        <div id="inspDesc">Cá mập là <b>cá</b> (lớp Cá sụn). Cá heo là <b>thú</b> (lớp Thú, bộ Cá voi). Nhấp vào nhãn trên mô hình để phóng tới bộ phận đó; nhấp lần nữa để quay lại.</div>
+      </div>
+
+      <div class="card">
+        <div class="kick" style="--c:#a5b4fc">Bảng so sánh</div>
+        <table class="cmp" id="cmpTable">
+          <thead><tr><th></th><th class="sh">Cá mập vây đen</th><th class="dp">Cá heo mũi chai</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="card full-row" id="evoCard">
+        <div class="kick" style="--c:#fbbf24">Tiến hóa hội tụ</div>
+        <h3>Giống nhau vì cùng một “bài toán”: bơi nhanh trong nước</h3>
+        <p>Thân thoi, vây lưng, vây ngực, đuôi khỏe: nước ép mọi loài bơi nhanh vào cùng một dáng. Nhưng cá mập và cá heo là họ hàng rất xa.</p>
+        <div class="evo">
+          <span class="y">&gt; 420 triệu năm</span><span>Tổ tiên chung cuối cùng của cá mập và cá heo: một loài cá cổ.</span>
+          <span class="y">≈ 375 triệu năm</span><span>Cá vây thùy bò lên cạn (như <i>Tiktaalik</i>), sinh ra lưỡng cư, bò sát rồi thú.</span>
+          <span class="y">≈ 50 triệu năm</span><span><i>Pakicetus</i>, thú bốn chân sống ven nước, tổ tiên của cá voi, cá heo. Họ hàng còn sống gần nhất của chúng là hà mã.</span>
+        </div>
+        <p class="note" style="margin:0">Thú biển khác còn giữ ấm bằng bộ lông thay vì lớp mỡ: xem <a class="lnk" href="/mo-hinh-3d/long-rai-ca" target="_top">Bộ lông rái cá</a>.</p>
+      </div>
+    </aside>
+  </main>
+
+  <div id="helpOverlay" class="hide" role="dialog" aria-label="Phím tắt">
+    <div class="hcard">
+      <div class="hhead"><span>Phím tắt khi giảng</span><button id="btnHelpClose" class="tbtn" type="button">Đóng</button></div>
+      <ul>
+        <li><kbd>1</kbd>–<kbd>7</kbd> Chọn chế độ</li>
+        <li><kbd>Space</kbd> Dừng / chạy tiếp</li>
+        <li><kbd>S</kbd> Quay chậm ×0,25</li>
+        <li><kbd>B</kbd> Nhìn từ phía sau</li>
+        <li><kbd>C</kbd> Cắt ngang (camera nhiệt)</li>
+        <li><kbd>L</kbd> Hiện/ẩn nhãn</li>
+        <li><kbd>←</kbd><kbd>→</kbd> Chuyển nhãn kế tiếp</li>
+        <li><kbd>R</kbd> Góc nhìn chuẩn</li>
+        <li><kbd>P</kbd> Chế độ trình chiếu</li>
+        <li><kbd>F</kbd> Toàn màn hình</li>
+        <li><kbd>A</kbd> Cá · <kbd>D</kbd> Thú (trò chơi)</li>
+        <li><kbd>N</kbd> / <kbd>Enter</kbd> Câu tiếp</li>
+        <li><kbd>?</kbd> Bảng này · <kbd>Esc</kbd> đóng</li>
+      </ul>
+      <p class="hn">Khi mô hình nhúng trong trang, nhấp vào mô hình một lần để bàn phím điều khiển được.</p>
+    </div>
+  </div>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const mix = (a, b, t) => a + (b - a) * t;
+  const sstep = (a, b, t) => { t = clamp((t - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const TAU = Math.PI * 2;
+
+  // ============================================================ 0. TRẠNG THÁI
+  const state = {
+    mode: 'swim',
+    labels: true,
+    slow: false,
+    paused: false,
+    back: false,
+    cut: false,
+    stroke: 1,          // 1 = vuốt xuôi (đầu → đuôi), -1 = vuốt ngược
+    activePin: -1
+  };
+
+  // ============================================================ 1. RENDERER & UNIFORM DÙNG CHUNG
+  const stage = $('stage'), pinsEl = $('pins');
+  const IS_COARSE = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  const DPR_MAX = Math.min(window.devicePixelRatio || 1, IS_COARSE ? 1.5 : 2);
+  const DPR_MIN = Math.min(1, DPR_MAX);
+  let dpr = DPR_MAX;
+  let stageW = 1, stageH = 1;
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+  } catch (err) {
+    const d = document.createElement('div');
+    d.id = 'glErr';
+    d.textContent = 'Trình duyệt này chưa bật WebGL nên không hiển thị được mô hình 3D. Hãy thử Chrome, Edge hoặc Safari bản mới.';
+    stage.appendChild(d);
+    return;
+  }
+  renderer.setPixelRatio(dpr);
+  renderer.autoClear = false;
+  stage.appendChild(renderer.domElement);
+  window.__cmch = { renderer, state };
+
+  const WATER_BG = 0x0b4f75;
+  const U = {
+    uTime: { value: 0 },
+    uFlow: { value: 0 },
+    uSunDir: { value: new THREE.Vector3(0.3, 0.9, 0.32).normalize() },
+    uFogCol: { value: new THREE.Color(0x0e5a82) },
+    uThermal: { value: 0 },
+    uThermCol: { value: new THREE.Color(0, 0, 0) },
+    uPixelRatio: { value: dpr },
+    uFogK: { value: 0.045 }
+  };
+
+  // ============================================================ 2. GLSL DÙNG CHUNG: ánh sáng dưới nước, caustics trôi theo dòng, bảng màu nhiệt ironbow
+  const GLSL_COMMON = `
+    uniform float uTime;
+    uniform float uFlow;
+    uniform vec3 uSunDir;
+    uniform vec3 uFogCol;
+    uniform float uThermal;
+    uniform float uFogK;
+    float caustic(vec2 uv, float t) {
+      vec2 p = uv * 1.35;
+      float c1 = sin(p.x * 3.1 + t * 1.7 + cos(p.y * 2.7 - t * 1.3));
+      float c2 = sin(p.y * 3.5 - t * 1.5 + cos(p.x * 2.9 + t * 1.9));
+      float c3 = sin((p.x + p.y) * 2.6 + t * 1.2);
+      float v = abs(c1 + c2 + c3) / 3.0;
+      return pow(clamp(1.0 - v, 0.0, 1.0), 4.5);
+    }
+    vec3 waterTint(vec3 col, vec3 wp, float maxF) {
+      float dist = length(cameraPosition - wp);
+      float f = 1.0 - exp(-dist * uFogK);
+      float depth = clamp((3.2 - wp.y) / 6.0, 0.0, 1.0);
+      col *= mix(vec3(1.0), vec3(0.78, 0.92, 1.0), depth);
+      return mix(col, uFogCol, clamp(f, 0.0, maxF));
+    }
+    vec3 shade(vec3 surf, vec3 N, vec3 wp, float sssAmt, float rimAmt) {
+      vec3 V = normalize(cameraPosition - wp);
+      float diff = max(dot(N, uSunDir), 0.0);
+      float wrap = dot(N, uSunDir) * 0.5 + 0.5;
+      float rim = pow(1.0 - max(dot(N, V), 0.0), 2.6);
+      float sss = pow(max(0.0, dot(-V, uSunDir) + 0.5), 2.0) * sssAmt;
+      float cst = caustic(wp.xz + vec2(uFlow, 0.0), uTime) * max(0.0, N.y);
+      vec3 H = normalize(uSunDir + V);
+      float spec = pow(max(dot(N, H), 0.0), 48.0) * 0.22;
+      return surf * (0.30 + 0.55 * diff + 0.2 * wrap + sss)
+           + surf * vec3(0.05, 0.12, 0.18)
+           + surf * rim * rimAmt
+           + vec3(0.45, 0.85, 1.0) * cst * 0.3
+           + vec3(spec);
+    }
+    vec3 ironbow(float t) {
+      t = clamp(t, 0.0, 1.0);
+      vec3 c = mix(vec3(0.02, 0.0, 0.12), vec3(0.23, 0.04, 0.37), smoothstep(0.0, 0.17, t));
+      c = mix(c, vec3(0.69, 0.06, 0.35), smoothstep(0.17, 0.37, t));
+      c = mix(c, vec3(1.0, 0.35, 0.0), smoothstep(0.37, 0.58, t));
+      c = mix(c, vec3(1.0, 0.82, 0.16), smoothstep(0.58, 0.77, t));
+      c = mix(c, vec3(1.0, 0.98, 0.9), smoothstep(0.77, 1.0, t));
+      return c;
+    }
+    vec3 heatCol(float c) { return ironbow((c - 26.0) / 12.0); }
+  `;
+  // JS mirror of ironbow for the scene background in thermal mode
+  function ironbowJS(t, out) {
+    t = clamp(t, 0, 1);
+    const st = (a, b, x) => sstep(a, b, x);
+    let c = [mix(0.02, 0.23, st(0, 0.17, t)), mix(0.0, 0.04, st(0, 0.17, t)), mix(0.12, 0.37, st(0, 0.17, t))];
+    const steps = [[0.17, 0.37, [0.69, 0.06, 0.35]], [0.37, 0.58, [1, 0.35, 0]], [0.58, 0.77, [1, 0.82, 0.16]], [0.77, 1, [1, 0.98, 0.9]]];
+    for (const [a, b, col] of steps) { const k = st(a, b, t); c = c.map((v, i) => mix(v, col[i], k)); }
+    return out.setRGB(c[0], c[1], c[2]);
+  }
+  const WATER_HEAT_COL = ironbowJS((28 - 26) / 12, new THREE.Color());
+
+  // Bơi tại chỗ: uốn thân bằng sóng sin chạy từ đầu về đuôi (cá mập: sang ngang trục z; cá heo: lên xuống trục y)
+  const GLSL_SWIM = `
+    uniform float uPhase, uHeadX, uLen, uA0, uA1, uS0, uK, uVert, uSwimAmp, uCutX, uGap;
+    float swimF(float x) {
+      float s = clamp((uHeadX - x) / uLen, 0.0, 1.0);
+      float q = max(s - uS0, 0.0) / (1.0 - uS0);
+      return uSwimAmp * uLen * (uA0 + uA1 * q * q) * sin(uPhase - uK * s);
+    }
+    vec3 swimP(vec3 p) {
+      float f = swimF(p.x);
+      return uVert > 0.5 ? vec3(p.x, p.y + f, p.z) : vec3(p.x, p.y, p.z + f);
+    }
+    vec3 swimN(vec3 p, vec3 n) {
+      float d = (swimF(p.x + 0.01) - swimF(p.x - 0.01)) / 0.02;
+      return normalize(uVert > 0.5 ? vec3(n.x - n.y * d, n.y, n.z) : vec3(n.x - n.z * d, n.y, n.z));
+    }
+  `;
+  // Cấu hình sóng bơi cho từng con (dùng chung bởi da, xương, nội tạng)
+  function makeSwim(cfg) {
+    return {
+      uPhase: { value: 0 }, uHeadX: { value: cfg.headX }, uLen: { value: cfg.len },
+      uA0: { value: cfg.a0 }, uA1: { value: cfg.a1 }, uS0: { value: cfg.s0 }, uK: { value: cfg.k || 5.5 },
+      uVert: { value: cfg.vert ? 1 : 0 }, uSwimAmp: { value: 1 }, uCutX: { value: cfg.cutX !== undefined ? cfg.cutX : 99 }, uGap: { value: 0 }
+    };
+  }
+  function swimFJS(sw, x) {
+    const s = clamp((sw.uHeadX.value - x) / sw.uLen.value, 0, 1);
+    const q = Math.max(s - sw.uS0.value, 0) / (1 - sw.uS0.value);
+    return sw.uSwimAmp.value * sw.uLen.value * (sw.uA0.value + sw.uA1.value * q * q) * Math.sin(sw.uPhase.value - sw.uK.value * s);
+  }
+  // local point (with swim offset) → world
+  const _tv = new THREE.Vector3();
+  function animalWorld(group, sw, p, out) {
+    const f = swimFJS(sw, p[0]);
+    _tv.set(p[0] + (p[0] > sw.uCutX.value ? sw.uGap.value : 0), p[1] + (sw.uVert.value > 0.5 ? f : 0), p[2] + (sw.uVert.value > 0.5 ? 0 : f));
+    group.updateMatrixWorld();
+    return (out || new THREE.Vector3()).copy(_tv).applyMatrix4(group.matrixWorld);
+  }
+
+  // ============================================================ 3. VẬT LIỆU
+  // Da động vật: màu đỉnh nướng sẵn + nhiệt độ bề mặt (aHeat, °C) + thẻ vùng (aTag) cho phát sáng giác quan / mặt cắt
+  function skinMat(sw, extra) {
+    const u = Object.assign({}, U, sw, {
+      uXray: { value: 0 }, uSense: { value: 0 }, uAmpGlow: { value: 0 }, uGillGlow: { value: 0 }, uBlowGlow: { value: 0 }
+    }, extra || {});
+    return new THREE.ShaderMaterial({
+      uniforms: u,
+      side: THREE.DoubleSide,
+      transparent: false,
+      vertexShader: GLSL_SWIM + `
+        attribute vec3 color; attribute float aHeat; attribute float aTag;
+        varying vec3 vCol; varying vec3 vNor; varying vec3 vWp; varying float vHeat; varying float vTag; varying float vX;
+        void main() {
+          vec3 p = position;
+          float sh = (p.x > uCutX) ? uGap : 0.0;
+          vec3 q = swimP(p);
+          vec3 n = swimN(p, normal);
+          q.x += sh;
+          vX = p.x + sh;
+          vec4 wp = modelMatrix * vec4(q, 1.0);
+          vWp = wp.xyz;
+          vNor = normalize(mat3(modelMatrix) * n);
+          vCol = color; vHeat = aHeat; vTag = aTag;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }`,
+      fragmentShader: GLSL_COMMON + `
+        uniform float uXray, uSense, uAmpGlow, uGillGlow, uBlowGlow, uGap, uCutX;
+        varying vec3 vCol; varying vec3 vNor; varying vec3 vWp; varying float vHeat; varying float vTag; varying float vX;
+        void main() {
+          bool cap = vTag > 8.5;
+          if (cap && uGap < 0.004) discard;
+          if (!cap && uGap > 0.004 && vX > uCutX + 0.0015 && vX < uCutX + uGap - 0.0015) discard;
+          vec3 N = normalize(vNor);
+          if (!gl_FrontFacing) N = -N;
+          vec3 V = normalize(cameraPosition - vWp);
+          vec3 col = shade(vCol, N, vWp, 0.12, 0.22);
+          float g = 0.0; vec3 gc = vec3(0.4, 1.0, 0.95);
+          if (abs(vTag - 1.0) < 0.5) { g = uSense * (0.45 + 0.55 * max(0.0, sin(vX * 26.0 - uTime * 6.5))); }
+          else if (abs(vTag - 2.0) < 0.5) { g = uSense * (0.25 + 0.75 * uAmpGlow); gc = vec3(1.0, 0.86, 0.3); }
+          else if (abs(vTag - 3.0) < 0.5) { g = uGillGlow; gc = vec3(1.0, 0.45, 0.5); }
+          else if (abs(vTag - 6.0) < 0.5) { g = uBlowGlow; gc = vec3(0.75, 0.95, 1.0); }
+          col = mix(col, gc, clamp(g, 0.0, 1.0) * 0.8) + gc * g * 0.35;
+          col = waterTint(col, vWp, 0.85);
+          vec3 th = heatCol(vHeat) * (0.82 + 0.18 * max(dot(N, V), 0.0));
+          if (cap) th = heatCol(vHeat);
+          col = mix(col, th, uThermal);
+          float rim = 1.0 - max(dot(N, V), 0.0);
+          float a = mix(1.0, 0.05 + 0.6 * pow(rim, 2.2), uXray);
+          gl_FragColor = vec4(col, a);
+        }`
+    });
+  }
+  // Xương / sụn
+  function boneMat(sw, isCart) {
+    const u = Object.assign({}, U, sw, { uCart: { value: isCart ? 1 : 0 } });
+    return new THREE.ShaderMaterial({
+      uniforms: u,
+      vertexShader: GLSL_SWIM + `
+        attribute vec3 color;
+        varying vec3 vCol; varying vec3 vNor; varying vec3 vWp;
+        void main() {
+          vec3 q = swimP(position);
+          vec4 wp = modelMatrix * vec4(q, 1.0);
+          vWp = wp.xyz; vNor = normalize(mat3(modelMatrix) * swimN(position, normal)); vCol = color;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }`,
+      fragmentShader: GLSL_COMMON + `
+        uniform float uCart;
+        varying vec3 vCol; varying vec3 vNor; varying vec3 vWp;
+        void main() {
+          vec3 N = normalize(vNor); if (!gl_FrontFacing) N = -N;
+          vec3 V = normalize(cameraPosition - vWp);
+          float rim = pow(1.0 - max(dot(N, V), 0.0), 2.0);
+          vec3 col = shade(vCol, N, vWp, 0.3, 0.5);
+          col += mix(vec3(1.0, 0.95, 0.85), vec3(0.4, 1.0, 0.9), uCart) * rim * 0.35;
+          gl_FragColor = vec4(waterTint(col, vWp, 0.7), 1.0);
+        }`
+    });
+  }
+  // Nội tạng: hiện theo nhóm (uGW1 = mang, tim, phổi · uGW2 = dưa/mỡ hàm, gan, -), phổi phồng theo uBreath
+  function organMat(sw) {
+    const u = Object.assign({}, U, sw, {
+      uGW1: { value: new THREE.Vector3(0, 0, 0) }, uGW2: { value: new THREE.Vector3(0, 0, 0) }, uBreath: { value: 0.6 }, uPulse: { value: 0 }
+    });
+    return new THREE.ShaderMaterial({
+      uniforms: u,
+      transparent: true,
+      vertexShader: GLSL_SWIM + `
+        attribute vec3 color; attribute float aGroup; attribute float aInfl;
+        uniform float uBreath; uniform float uPulse;
+        varying vec3 vCol; varying vec3 vNor; varying vec3 vWp; varying float vGroup;
+        void main() {
+          vec3 p = position + normal * aInfl * (uBreath - 0.5) * 0.05;
+          if (abs(aGroup - 1.0) < 0.5) p += normal * uPulse * 0.004;
+          vec3 q = swimP(p);
+          vec4 wp = modelMatrix * vec4(q, 1.0);
+          vWp = wp.xyz; vNor = normalize(mat3(modelMatrix) * swimN(p, normal)); vCol = color; vGroup = aGroup;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }`,
+      fragmentShader: GLSL_COMMON + `
+        uniform vec3 uGW1; uniform vec3 uGW2;
+        varying vec3 vCol; varying vec3 vNor; varying vec3 vWp; varying float vGroup;
+        void main() {
+          float w = vGroup < 0.5 ? uGW1.x : vGroup < 1.5 ? uGW1.y : vGroup < 2.5 ? uGW1.z : vGroup < 3.5 ? uGW2.x : uGW2.y;
+          if (w < 0.02) discard;
+          vec3 N = normalize(vNor); if (!gl_FrontFacing) N = -N;
+          vec3 V = normalize(cameraPosition - vWp);
+          float rim = pow(1.0 - max(dot(N, V), 0.0), 2.0);
+          vec3 col = shade(vCol, N, vWp, 0.4, 0.4) + vCol * (0.25 + rim * 0.5);
+          gl_FragColor = vec4(waterTint(col, vWp, 0.6), w * 0.96);
+        }`
+    });
+  }
+  // Vật thể phụ (rạn, cá nhỏ, thước, răng, khối da...): màu đỉnh + ánh sáng nước; hỗ trợ InstancedMesh
+  function simpleMat(opt = {}) {
+    const u = Object.assign({}, U, { uOpacity: { value: 1 }, uMaxFog: { value: opt.maxFog !== undefined ? opt.maxFog : 0.92 }, uHeatC: { value: opt.heat !== undefined ? opt.heat : 28.0 } }, opt.uniforms || {});
+    return new THREE.ShaderMaterial({
+      uniforms: u,
+      side: opt.side || THREE.FrontSide,
+      transparent: !!opt.transparent,
+      depthWrite: opt.depthWrite !== undefined ? opt.depthWrite : true,
+      vertexShader: `
+        attribute vec3 color;
+        varying vec3 vCol; varying vec3 vNor; varying vec3 vWp;
+        void main() {
+          vec4 p = vec4(position, 1.0); vec3 n = normal;
+          #ifdef USE_INSTANCING
+            p = instanceMatrix * p; n = mat3(instanceMatrix) * n;
+          #endif
+          vec4 wp = modelMatrix * p;
+          vWp = wp.xyz; vNor = normalize(mat3(modelMatrix) * n); vCol = color;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }`,
+      fragmentShader: GLSL_COMMON + `
+        uniform float uOpacity; uniform float uMaxFog; uniform float uHeatC;
+        varying vec3 vCol; varying vec3 vNor; varying vec3 vWp;
+        void main() {
+          vec3 N = normalize(vNor); if (!gl_FrontFacing) N = -N;
+          vec3 col = shade(vCol, N, vWp, 0.1, 0.18);
+          col = waterTint(col, vWp, uMaxFog);
+          float hv = uHeatC + (vCol.r - 0.5) * 0.6;
+          col = mix(col, heatCol(hv) * (0.85 + 0.15 * N.y), uThermal);
+          gl_FragColor = vec4(col, uOpacity);
+        }`
+    });
+  }
+
+  // ============================================================ 4. HÌNH HỌC
+  const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  function rng(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const hash3 = (x, y, z) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); };
+
+  // Profile: smooth curve through [b, value] keys (cubic Hermite, Catmull-Rom tangents)
+  function prof(keys) {
+    const n = keys.length;
+    const m = keys.map((k, i) => {
+      if (i === 0) return (keys[1][1] - k[1]) / (keys[1][0] - k[0]);
+      if (i === n - 1) return (k[1] - keys[i - 1][1]) / (k[0] - keys[i - 1][0]);
+      return (keys[i + 1][1] - keys[i - 1][1]) / (keys[i + 1][0] - keys[i - 1][0]);
+    });
+    return b => {
+      if (b <= keys[0][0]) return keys[0][1];
+      if (b >= keys[n - 1][0]) return keys[n - 1][1];
+      let i = 0;
+      while (i < n - 2 && b > keys[i + 1][0]) i++;
+      const [x0, y0] = keys[i], [x1, y1] = keys[i + 1];
+      const h = x1 - x0, t = (b - x0) / h, t2 = t * t, t3 = t2 * t;
+      return (2 * t3 - 3 * t2 + 1) * y0 + (t3 - 2 * t2 + t) * h * m[i] + (-2 * t3 + 3 * t2) * y1 + (t3 - t2) * h * m[i + 1];
+    };
+  }
+
+  // Finish an indexed grid: attributes position + color + aHeat + aTag, normals computed
+  function gridMesh(nu, nv, fn, wrapU) {
+    const n = (nu + 1) * (nv + 1);
+    const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), heat = new Float32Array(n), tag = new Float32Array(n);
+    const out = { p: V3(0, 0, 0), c: [1, 1, 1], h: 28, t: 0 };
+    let i = 0;
+    for (let j = 0; j <= nv; j++) {
+      for (let k = 0; k <= nu; k++) {
+        out.c = [1, 1, 1]; out.h = 28; out.t = 0;
+        fn(k / nu, j / nv, out);
+        pos[i * 3] = out.p.x; pos[i * 3 + 1] = out.p.y; pos[i * 3 + 2] = out.p.z;
+        col[i * 3] = out.c[0]; col[i * 3 + 1] = out.c[1]; col[i * 3 + 2] = out.c[2];
+        heat[i] = out.h; tag[i] = out.t;
+        i++;
+      }
+    }
+    const idx = [];
+    for (let j = 0; j < nv; j++) for (let k = 0; k < nu; k++) {
+      const a = j * (nu + 1) + k, b = a + 1, c = a + nu + 1, d = c + 1;
+      idx.push(a, b, c, b, d, c);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    g.setAttribute('aHeat', new THREE.BufferAttribute(heat, 1));
+    g.setAttribute('aTag', new THREE.BufferAttribute(tag, 1));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    if (wrapU) {
+      const nr = g.attributes.normal;
+      for (let j = 0; j <= nv; j++) {
+        const a = j * (nu + 1), b = a + nu;
+        const x = nr.getX(a) + nr.getX(b), y = nr.getY(a) + nr.getY(b), z = nr.getZ(a) + nr.getZ(b);
+        const l = Math.hypot(x, y, z) || 1;
+        nr.setXYZ(a, x / l, y / l, z / l); nr.setXYZ(b, x / l, y / l, z / l);
+      }
+    }
+    return g;
+  }
+
+  // Paint any THREE geometry with constant color / heat / tag (so it can merge with skins)
+  function paint(geo, hex, heat = 28, tag = 0, extra) {
+    if (geo.index === null) geo = geo.toNonIndexed ? geo : geo;
+    const n = geo.attributes.position.count;
+    const c = new THREE.Color(hex);
+    const col = new Float32Array(n * 3), h = new Float32Array(n), t = new Float32Array(n);
+    for (let i = 0; i < n; i++) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; h[i] = heat; t[i] = tag; }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', geo.attributes.position);
+    g.setAttribute('normal', geo.attributes.normal);
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    g.setAttribute('aHeat', new THREE.BufferAttribute(h, 1));
+    g.setAttribute('aTag', new THREE.BufferAttribute(t, 1));
+    if (extra) for (const k in extra) { const a = new Float32Array(n).fill(extra[k]); g.setAttribute(k, new THREE.BufferAttribute(a, 1)); }
+    if (geo.index) g.setIndex(geo.index);
+    return g;
+  }
+  const xform = (geo, pos, euler, scale) => geo.applyMatrix4(new THREE.Matrix4().compose(
+    pos || V3(0, 0, 0), new THREE.Quaternion().setFromEuler(euler || new THREE.Euler()), scale || V3(1, 1, 1)));
+  function ellip(rx, ry, rz, cx, cy, cz, hex, heat, tag, ws = 14, hs = 10, extra) {
+    const g = new THREE.SphereGeometry(1, ws, hs);
+    xform(g, V3(cx, cy, cz), null, V3(rx, ry, rz));
+    return paint(g, hex, heat, tag, extra);
+  }
+  // Tube through points with radius r0 → r1 (rounded ends)
+  function tube(points, r0, r1, hex, heat = 28, tag = 0, segs = 24, radial = 8, extra) {
+    const curve = new THREE.CatmullRomCurve3(points);
+    const fr = curve.computeFrenetFrames(segs, false);
+    const g = gridMesh(radial, segs, (u, v, o) => {
+      const P = curve.getPointAt(v);
+      let r = mix(r0, r1, v);
+      const e = Math.min(v, 1 - v);
+      if (e < 0.08) r *= Math.sqrt(Math.max(0, 1 - Math.pow(1 - e / 0.08, 2))) * 0.85 + 0.15;
+      const a = u * TAU, nn = fr.normals[Math.round(v * segs)], bb = fr.binormals[Math.round(v * segs)];
+      o.p.set(P.x + (Math.cos(a) * nn.x + Math.sin(a) * bb.x) * r, P.y + (Math.cos(a) * nn.y + Math.sin(a) * bb.y) * r, P.z + (Math.cos(a) * nn.z + Math.sin(a) * bb.z) * r);
+    }, true);
+    const pg = paint(g, hex, heat, tag, extra);
+    return pg;
+  }
+
+  function mergeGeos(list) {
+    list = list.filter(Boolean);
+    const names = Object.keys(list[0].attributes);
+    let vCount = 0, iCount = 0;
+    list.forEach(g => { vCount += g.attributes.position.count; iCount += g.index ? g.index.count : g.attributes.position.count; });
+    const out = new THREE.BufferGeometry();
+    names.forEach(nm => {
+      const isz = list[0].attributes[nm].itemSize;
+      const arr = new Float32Array(vCount * isz);
+      let off = 0;
+      list.forEach(g => {
+        const a = g.attributes[nm];
+        if (!a) throw new Error('mergeGeos: thiếu thuộc tính ' + nm);
+        for (let k = 0; k < a.count * isz; k++) arr[off + k] = a.array[k];
+        off += a.count * isz;
+      });
+      out.setAttribute(nm, new THREE.BufferAttribute(arr, isz));
+    });
+    const idx = vCount > 65535 ? new Uint32Array(iCount) : new Uint16Array(iCount);
+    let io = 0, vo = 0;
+    list.forEach(g => {
+      const n = g.attributes.position.count;
+      if (g.index) { const ia = g.index.array; for (let k = 0; k < ia.length; k++) idx[io++] = ia[k] + vo; }
+      else { for (let k = 0; k < n; k++) idx[io++] = vo + k; }
+      vo += n;
+    });
+    out.setIndex(new THREE.BufferAttribute(idx, 1));
+    out.computeBoundingSphere();
+    return out;
+  }
+
+  // ---------------------------------------------------------------- Thân hình thoi (loft) dọc trục x, đầu ở +x
+  // spec: { x0, x1, rTop, rBot, rSide, cy (prof fns of b), nB, nU, ex (superellipse exponent), color(b, sa, ca, P), heat(b, sa, ca, P), spine? }
+  function loftBody(spec) {
+    const nB = spec.nB || 140, nU = spec.nU || 48, ex = spec.ex || 2.0;
+    const tg = V3(0, 0, 0), up = V3(0, 0, 0), S = V3(0, 0, 0), S2 = V3(0, 0, 0);
+    const spine = spec.spine || ((b, o) => o.set(mix(spec.x0, spec.x1, b), spec.cy ? spec.cy(b) : 0, 0));
+    const capEnd = spec.capEnd !== false;
+    return gridMesh(nU, nB, (u, v, o) => {
+      const b = v;
+      spine(b, S);
+      spine(Math.min(1, b + 0.002), S2);
+      if (b >= 0.999) { spine(b - 0.002, S2); tg.subVectors(S, S2); } else tg.subVectors(S2, S);
+      tg.normalize();
+      up.set(tg.y, -tg.x, 0);
+      if (up.y < 0 && !spec.spine) up.negate();
+      if (spec.spine && spec.flipUp) up.negate();
+      let endK = 1;
+      if (capEnd && b > 0.965) endK = Math.sqrt(Math.max(0, 1 - Math.pow((b - 0.965) / 0.035, 2)));
+      const a = u * TAU, sa = Math.sin(a), ca = Math.cos(a);
+      const e = 2 / ex;
+      const ys = Math.sign(sa) * Math.pow(Math.abs(sa), e), zs = Math.sign(ca) * Math.pow(Math.abs(ca), e);
+      const ry = (sa >= 0 ? spec.rTop(b) : spec.rBot(b)) * endK, rz = spec.rSide(b) * endK;
+      o.p.set(S.x + up.x * ys * ry, S.y + up.y * ys * ry, S.z + zs * rz);
+      if (spec.color) o.c = spec.color(b, sa, ca, o.p);
+      if (spec.heat) o.h = spec.heat(b, sa, ca, o.p);
+    }, true);
+  }
+
+  // ---------------------------------------------------------------- Vây: mép trước & mép sau là đường cong bậc 2, mặt cắt dạng cánh (airfoil)
+  // f: { r0, r1 (gốc trước/sau), tip, cL, cT (điểm điều khiển), th (độ dày gốc), color(v, c), heat(v, c), nV, nU }
+  function finGeo(f) {
+    const r0 = V3(...f.r0), r1 = V3(...f.r1), tip = V3(...f.tip), cL = V3(...f.cL), cT = V3(...f.cT);
+    const N = new THREE.Vector3().subVectors(r1, r0).cross(new THREE.Vector3().subVectors(tip, r0)).normalize();
+    if (f.normal) N.set(...f.normal).normalize();
+    const L = V3(0, 0, 0), T = V3(0, 0, 0);
+    const qb = (a, c, b, t, o) => o.set(
+      (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * c.x + t * t * b.x,
+      (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * c.y + t * t * b.y,
+      (1 - t) * (1 - t) * a.z + 2 * (1 - t) * t * c.z + t * t * b.z);
+    const nV = f.nV || 16, nU = f.nU || 20;
+    return gridMesh(nU, nV, (u, v, o) => {
+      qb(r0, cL, tip, v, L); qb(r1, cT, tip, v, T);
+      const phi = u * TAU, c = (1 - Math.cos(phi)) / 2, side = Math.sin(phi) >= 0 ? 1 : -1;
+      const t = f.th * (1 - v * 0.88);
+      const thick = t * 2.6 * Math.sqrt(c) * Math.pow(1 - c, 1.2) * side * 0.5;
+      o.p.set(mix(L.x, T.x, c) + N.x * thick, mix(L.y, T.y, c) + N.y * thick, mix(L.z, T.z, c) + N.z * thick);
+      if (f.color) o.c = f.color(v, c, o.p);
+      if (f.heat) o.h = f.heat(v, c, o.p); else o.h = f.h0 !== undefined ? f.h0 : 28.4;
+    }, true);
+  }
+  const mirrorZ = a => [a[0], a[1], -a[2]];
+  function finPair(f) {
+    const g1 = finGeo(f);
+    const f2 = Object.assign({}, f, { r0: mirrorZ(f.r0), r1: mirrorZ(f.r1), tip: mirrorZ(f.tip), cL: mirrorZ(f.cL), cT: mirrorZ(f.cT) });
+    if (f.normal) f2.normal = mirrorZ(f.normal);
+    return [g1, finGeo(f2)];
+  }
+  // Point along fin (v span 0..1, c chord 0..1) — for skeleton rays inside fins
+  function finPoint(f, v, c, zSign = 1) {
+    const m = a => zSign > 0 ? a : mirrorZ(a);
+    const r0 = V3(...m(f.r0)), r1 = V3(...m(f.r1)), tip = V3(...m(f.tip)), cL = V3(...m(f.cL)), cT = V3(...m(f.cT));
+    const qb = (a, cc, b, t) => V3(
+      (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * cc.x + t * t * b.x,
+      (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * cc.y + t * t * b.y,
+      (1 - t) * (1 - t) * a.z + 2 * (1 - t) * t * cc.z + t * t * b.z);
+    return qb(r0, cL, tip, v).lerp(qb(r1, cT, tip, v), c);
+  }
+  const hexArr = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
+  const mixC = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
+
+  // ============================================================ 5. DỰNG CÁ MẬP VÂY ĐEN & CÁ HEO MŨI CHAI (1 đơn vị = 1 m)
+  // Surface point of a straight loft at (b, angle a), pushed out along the radial direction by `off`
+  function bodyPt(sp, b, a, off = 0) {
+    const sa = Math.sin(a), ca = Math.cos(a), e = 2 / (sp.ex || 2);
+    const ys = Math.sign(sa) * Math.pow(Math.abs(sa), e), zs = Math.sign(ca) * Math.pow(Math.abs(ca), e);
+    const ry = (sa >= 0 ? sp.rTop(b) : sp.rBot(b)) + off, rz = sp.rSide(b) + off;
+    return V3(mix(sp.x0, sp.x1, b), (sp.cy ? sp.cy(b) : 0) + ys * ry, zs * rz);
+  }
+  const bAtX = (sp, x) => (sp.x0 - x) / (sp.x0 - sp.x1);
+  // Cut caps (mặt cắt ngang) — rear face at cutX, front face slightly ahead (shifted by uGap in the shader)
+  function cutCaps(sp, b, heatFn, colFn) {
+    const x = mix(sp.x0, sp.x1, b), list = [];
+    for (const dx of [-0.0008, 0.0008]) {
+      list.push(gridMesh(48, 10, (u, v, o) => {
+        const P = bodyPt(sp, b, u * TAU, 0);
+        const cy = sp.cy ? sp.cy(b) : 0;
+        o.p.set(x + dx, mix(cy, P.y, v), P.z * v);
+        o.h = heatFn(v); o.c = colFn(v); o.t = 9;
+      }, true));
+    }
+    return list;
+  }
+
+  // ---------------------------------------------------------------- CÁ MẬP VÂY ĐEN (Carcharhinus melanopterus), dài ~1,5 m
+  const SHK = {
+    x0: 0.75, x1: -0.42, ex: 2.15,
+    rTop: prof([[0, 0], [.015, .03], [.06, .065], [.15, .098], [.3, .118], [.45, .112], [.6, .085], [.75, .055], [.9, .035], [1, .028]]),
+    rBot: prof([[0, 0], [.015, .025], [.06, .055], [.15, .085], [.3, .11], [.45, .105], [.6, .075], [.75, .045], [.9, .03], [1, .025]]),
+    rSide: prof([[0, 0], [.015, .035], [.06, .075], [.15, .105], [.3, .115], [.45, .1], [.6, .07], [.75, .045], [.9, .028], [1, .022]]),
+    cy: prof([[0, -.01], [.1, 0], [.5, 0], [1, .015]])
+  };
+  const shTopY = b => SHK.cy(b) + SHK.rTop(b), shBotY = b => SHK.cy(b) - SHK.rBot(b), shX = b => mix(SHK.x0, SHK.x1, b);
+  const SH_BACK = hexArr(0x8a8274), SH_BELLY = hexArr(0xf3f1ea), SH_BLACK = hexArr(0x16171a), SH_PALE = hexArr(0xd9d3c6);
+  const SH_CUT_B = 0.4;
+  const SH_FINS = {
+    d1: { r0: [shX(.33), shTopY(.33) - .012, 0], r1: [shX(.47), shTopY(.47) - .012, 0], tip: [.17, shTopY(.4) + .14, 0], cL: [.33, shTopY(.4) + .11, 0], cT: [.215, shTopY(.45) + .05, 0], th: .024, normal: [0, 0, 1] },
+    d2: { r0: [shX(.76), shTopY(.76) - .006, 0], r1: [shX(.82), shTopY(.82) - .006, 0], tip: [-.222, shTopY(.79) + .045, 0], cL: [-.16, shTopY(.79) + .04, 0], cT: [-.208, shTopY(.81) + .015, 0], th: .012, normal: [0, 0, 1] },
+    pec: { r0: [shX(.22), SHK.cy(.25) - .055, .078], r1: [shX(.30), SHK.cy(.3) - .06, .072], tip: [.29, -.175, .245], cL: [.44, -.11, .19], cT: [.36, -.1, .12], th: .022 },
+    pel: { r0: [shX(.6), shBotY(.6) + .012, .035], r1: [shX(.655), shBotY(.655) + .012, .03], tip: [-.065, shBotY(.63) - .065, .075], cL: [.02, shBotY(.62) - .045, .06], cT: [-.03, shBotY(.65) - .02, .045], th: .012 },
+    anal: { r0: [shX(.79), shBotY(.79) + .008, 0], r1: [shX(.835), shBotY(.835) + .008, 0], tip: [-.238, shBotY(.81) - .052, 0], cL: [-.185, shBotY(.8) - .045, 0], cT: [-.226, shBotY(.83) - .015, 0], th: .01, normal: [0, 0, 1] },
+    cU: { r0: [-.31, .042, 0], r1: [-.44, .002, 0], tip: [-.73, .21, 0], cL: [-.5, .155, 0], cT: [-.55, .07, 0], th: .028, normal: [0, 0, 1] },
+    cL: { r0: [-.33, -.008, 0], r1: [-.45, 0, 0], tip: [-.53, -.165, 0], cL: [-.42, -.105, 0], cT: [-.5, -.05, 0], th: .022, normal: [0, 0, 1] }
+  };
+  function buildShark() {
+    const skin = [];
+    skin.push(loftBody(Object.assign({ nB: 150, nU: 52 }, SHK, {
+      color: (b, sa, ca, P) => {
+        let c = mixC(SH_BELLY, SH_BACK, sstep(-0.4, 0.12, sa));
+        c = mixC(c, mixC(SH_BACK, [0.36, 0.34, 0.31], 0.35), sstep(0.6, 0.95, sa) * 0.6);
+        const band = sstep(0.4, 0.5, b) * (1 - sstep(0.64, 0.75, b)) * sstep(-0.52, -0.36, sa) * (1 - sstep(-0.14, 0.02, sa));
+        c = mixC(c, SH_BELLY, band * 0.85);
+        const n = 0.95 + 0.07 * hash3(P.x * 40, P.y * 40, P.z * 40);
+        return [c[0] * n, c[1] * n, c[2] * n];
+      },
+      heat: (b, sa, ca, P) => 28.35 + 0.12 * hash3(P.x * 9, P.y * 9, P.z * 9)
+    })));
+    const finCol = (tipFrom, band) => (v, c) => {
+      let col = SH_BACK;
+      if (band) col = mixC(col, SH_PALE, sstep(0.42, 0.52, v) * (1 - sstep(0.6, 0.66, v)) * 0.75);
+      return mixC(col, SH_BLACK, sstep(tipFrom, tipFrom + 0.07, v + c * 0.04));
+    };
+    skin.push(finGeo(Object.assign({}, SH_FINS.d1, { color: finCol(0.64, true), nV: 18 })));
+    skin.push(finGeo(Object.assign({}, SH_FINS.d2, { color: finCol(0.6, false), nV: 10, nU: 14 })));
+    skin.push(...finPair(Object.assign({}, SH_FINS.pec, { color: finCol(0.76, false) })));
+    skin.push(...finPair(Object.assign({}, SH_FINS.pel, { color: finCol(0.7, false), nV: 10, nU: 14 })));
+    skin.push(finGeo(Object.assign({}, SH_FINS.anal, { color: finCol(0.66, false), nV: 10, nU: 14 })));
+    skin.push(finGeo(Object.assign({}, SH_FINS.cU, { nV: 20, color: (v, c) => mixC(mixC(SH_BACK, SH_BLACK, sstep(0.8, 0.92, c) * 0.85), SH_BLACK, sstep(0.84, 0.92, v)) })));
+    skin.push(finGeo(Object.assign({}, SH_FINS.cL, { color: (v, c) => mixC(SH_BACK, SH_BLACK, sstep(0.62, 0.72, v)) })));
+    // 5 khe mang mỗi bên (tag 3: phát sáng khi xem hô hấp)
+    for (let i = 0; i < 5; i++) {
+      const b = 0.16 + i * 0.0175;
+      for (const zs of [1, -1]) {
+        const pts = [];
+        for (let k = 0; k <= 4; k++) {
+          const a = mix(-0.42, 0.38, k / 4) + 0.0;
+          const P = bodyPt(SHK, b + (k / 4 - 0.5) * 0.008, a, 0.0012);
+          P.z *= zs; pts.push(P);
+        }
+        skin.push(tube(pts, 0.0038, 0.0034, 0x34302b, 28.4, 3, 10, 6));
+      }
+    }
+    // Mắt, miệng
+    for (const zs of [1, -1]) {
+      const E = bodyPt(SHK, 0.075, 0.32, -0.004); E.z *= zs;
+      skin.push(ellip(0.012, 0.011, 0.011, E.x, E.y, E.z, 0x0c0d10, 28.5, 0, 12, 8));
+      const I = bodyPt(SHK, 0.075, 0.32, 0.002); I.z *= zs;
+      skin.push(ellip(0.005, 0.005, 0.004, I.x + 0.004, I.y + 0.002, I.z, 0x9aa7a0, 28.5, 0, 8, 6));
+    }
+    const mpts = [];
+    for (let k = 0; k <= 6; k++) {
+      const t = k / 6, a = -Math.PI / 2 + (t - 0.5) * 2.0;
+      mpts.push(bodyPt(SHK, 0.085 + Math.pow(Math.abs(t - 0.5) * 2, 1.6) * 0.04, a, 0.001));
+    }
+    skin.push(tube(mpts, 0.004, 0.004, 0x2a2622, 28.4, 0, 16, 6));
+    // Đường bên (tag 1) & bóng Lorenzini quanh mõm (tag 2)
+    for (const zs of [1, -1]) {
+      const pts = [];
+      for (let k = 0; k <= 12; k++) { const b = mix(0.1, 0.93, k / 12); const P = bodyPt(SHK, b, 0.24 - 0.05 * Math.sin(k / 12 * Math.PI), 0.0008); P.z *= zs; pts.push(P); }
+      skin.push(tube(pts, 0.0024, 0.0016, 0x6a6357, 28.4, 1, 60, 5));
+    }
+    const rr = rng(17);
+    for (let i = 0; i < 46; i++) {
+      const b = 0.006 + Math.pow(rr(), 1.3) * 0.1, a = rr() * TAU;
+      if (Math.sin(a) > 0.75 && b > 0.06) continue;
+      const P = bodyPt(SHK, b, a, -0.0006);
+      skin.push(ellip(0.0034, 0.0034, 0.0034, P.x, P.y, P.z, 0x2b2620, 28.4, 2, 6, 4));
+    }
+    skin.push(...cutCaps(SHK, SH_CUT_B, f => 28.95 - 0.5 * f * f, f => f > 0.93 ? SH_BACK : (f < 0.1 ? hexArr(0x6fd3c6) : hexArr(0xe7d7cf))));
+    const skinGeo = mergeGeos(skin);
+
+    // ---- Bộ xương SỤN
+    const C = 0x64d2c4, bone = [];
+    bone.push(ellip(0.085, 0.04, 0.052, 0.655, 0.006, 0, C));
+    for (const z of [0.03, -0.03, 0]) bone.push(tube([V3(0.6, z ? 0.022 : -0.008, z), V3(0.68, 0.01, z * 0.6), V3(0.742, -0.004, 0)], 0.006, 0.004, C, 28, 0, 12, 6));
+    bone.push(tube([V3(0.6, -0.035, 0.05), V3(0.66, -0.045, 0.045), V3(0.695, -0.05, 0), V3(0.66, -0.045, -0.045), V3(0.6, -0.035, -0.05)], 0.007, 0.007, C, 28, 0, 20, 6));
+    bone.push(tube([V3(0.6, -0.052, 0.05), V3(0.655, -0.063, 0.04), V3(0.686, -0.067, 0), V3(0.655, -0.063, -0.04), V3(0.6, -0.052, -0.05)], 0.007, 0.007, C, 28, 0, 20, 6));
+    for (let i = 0; i < 5; i++) {
+      const b = 0.16 + i * 0.0175, x = shX(b) + 0.004, k = SHK.rSide(b) / 0.105;
+      bone.push(tube([V3(x, 0.035, 0.03), V3(x, 0.0, 0.072 * k), V3(x, -0.045, 0.052 * k), V3(x, -0.06, 0), V3(x, -0.045, -0.052 * k), V3(x, 0, -0.072 * k), V3(x, 0.035, -0.03)], 0.0042, 0.0042, C, 28, 0, 24, 5));
+    }
+    // cột sống: chạy dọc thân rồi uốn lên thùy trên của đuôi (đuôi dị vĩ)
+    const col = [];
+    for (let x = 0.575; x > -0.42; x -= 0.02) { const b = bAtX(SHK, x); col.push(V3(x, SHK.cy(b) + 0.012, 0)); }
+    col.push(V3(-0.44, 0.03, 0), V3(-0.5, 0.065, 0), V3(-0.57, 0.11, 0), V3(-0.64, 0.155, 0), V3(-0.7, 0.19, 0));
+    const colCurve = new THREE.CatmullRomCurve3(col);
+    bone.push(tube(colCurve.getSpacedPoints(40), 0.008, 0.0025, 0x4fb8ab, 28, 0, 90, 6));
+    const nVert = 78;
+    for (let i = 0; i < nVert; i++) {
+      const t = i / (nVert - 1), P = colCurve.getPointAt(t), T = colCurve.getTangentAt(t);
+      const r = mix(0.0135, 0.0035, Math.pow(t, 1.3));
+      const g = new THREE.SphereGeometry(1, 8, 6);
+      const q = new THREE.Quaternion().setFromUnitVectors(V3(1, 0, 0), V3(-T.x, -T.y, -T.z));
+      g.applyMatrix4(new THREE.Matrix4().compose(P, q, V3(0.0062, r, r)));
+      bone.push(paint(g, C));
+    }
+    bone.push(tube([V3(0.47, 0.02, 0.078), V3(0.465, -0.04, 0.07), V3(0.46, -0.078, 0), V3(0.465, -0.04, -0.07), V3(0.47, 0.02, -0.078)], 0.0075, 0.0075, C, 28, 0, 20, 6));
+    for (const zs of [1, -1]) {
+      for (let j = 0; j < 9; j++) {
+        const c = 0.06 + j * 0.105;
+        bone.push(tube([finPoint(SH_FINS.pec, 0.0, c, zs), finPoint(SH_FINS.pec, 0.3, c * 0.9 + 0.04, zs), finPoint(SH_FINS.pec, 0.56, c * 0.75 + 0.08, zs)], 0.0038, 0.0022, C, 28, 0, 10, 5));
+      }
+      for (let j = 0; j < 4; j++) {
+        const c = 0.1 + j * 0.25;
+        bone.push(tube([finPoint(SH_FINS.pel, 0, c, zs), finPoint(SH_FINS.pel, 0.5, c * 0.8, zs)], 0.003, 0.002, C, 28, 0, 6, 5));
+      }
+    }
+    bone.push(tube([V3(0.03, -0.083, 0.04), V3(0.032, -0.094, 0), V3(0.03, -0.083, -0.04)], 0.005, 0.005, C, 28, 0, 10, 6));
+    for (let j = 0; j < 6; j++) {
+      const c = 0.08 + j * 0.16;
+      bone.push(tube([finPoint(SH_FINS.d1, 0.0, c).add(V3(0, -0.02, 0)), finPoint(SH_FINS.d1, 0.36, c * 0.9)], 0.0032, 0.002, C, 28, 0, 6, 5));
+    }
+    const boneGeo = mergeGeos(bone);
+
+    // ---- Nội tạng: mang (nhóm 0), tim 2 ngăn (nhóm 1), gan lớn chứa dầu (nhóm 4)
+    const org = [];
+    const og = (g, a) => Object.assign(g, {});
+    for (let i = 0; i < 5; i++) {
+      const b = 0.16 + i * 0.0175, x = shX(b) - 0.003;
+      for (const zs of [1, -1]) org.push(ellip(0.007, 0.046, 0.024, x, -0.006, zs * SHK.rSide(b) * 0.7, 0xe2364a, 28, 0, 10, 8, { aGroup: 0, aInfl: 0 }));
+    }
+    org.push(ellip(0.021, 0.016, 0.017, 0.475, -0.072, 0, 0xc0162e, 28, 0, 12, 8, { aGroup: 1, aInfl: 0 }));
+    org.push(ellip(0.016, 0.012, 0.015, 0.452, -0.058, 0, 0x7d1023, 28, 0, 10, 8, { aGroup: 1, aInfl: 0 }));
+    org.push(tube([V3(0.49, -0.074, 0), V3(0.52, -0.07, 0), V3(0.555, -0.062, 0)], 0.0055, 0.004, 0xc0162e, 28, 0, 8, 6, { aGroup: 1, aInfl: 0 }));
+    for (const zs of [1, -1]) org.push(ellip(0.17, 0.042, 0.033, 0.25, -0.035, zs * 0.034, 0xc8874a, 28, 0, 18, 10, { aGroup: 4, aInfl: 0 }));
+    const organGeo = mergeGeos(org);
+    return { skinGeo, boneGeo, organGeo };
+  }
+
+  // ---------------------------------------------------------------- CÁ HEO MŨI CHAI ẤN ĐỘ – THÁI BÌNH DƯƠNG (Tursiops aduncus), dài ~2,5 m
+  const DLP = {
+    x0: 1.25, x1: -1.05, ex: 2.0,
+    rTop: prof([[0, .03], [.04, .038], [.065, .05], [.09, .12], [.13, .165], [.2, .19], [.33, .215], [.45, .215], [.58, .19], [.72, .14], [.85, .09], [.95, .06], [1, .045]]),
+    rBot: prof([[0, .025], [.04, .035], [.07, .06], [.12, .12], [.2, .18], [.33, .22], [.45, .215], [.58, .18], [.72, .12], [.85, .075], [.95, .05], [1, .04]]),
+    rSide: prof([[0, .028], [.04, .034], [.07, .055], [.12, .12], [.2, .165], [.33, .2], [.45, .19], [.58, .15], [.72, .09], [.85, .045], [.95, .028], [1, .025]]),
+    cy: prof([[0, -.03], [.08, -.02], [.15, 0], [1, 0]])
+  };
+  const dpTopY = b => DLP.cy(b) + DLP.rTop(b), dpBotY = b => DLP.cy(b) - DLP.rBot(b), dpX = b => mix(DLP.x0, DLP.x1, b);
+  const DP_BELLY = hexArr(0xe9ecef), DP_FLANK = hexArr(0x98a1aa), DP_CAPE = hexArr(0x4a525b), DP_FIN = hexArr(0x535b64);
+  const DP_CUT_B = 0.4;
+  const DP_EYE = bodyPt(DLP, 0.12, -0.05, 0), DP_BLOW = bodyPt(DLP, 0.15, Math.PI / 2, 0);
+  const DP_FINS = {
+    dor: { r0: [dpX(.45), dpTopY(.45) - .02, 0], r1: [dpX(.6), dpTopY(.6) - .02, 0], tip: [-.16, .43, 0], cL: [.08, .405, 0], cT: [-.06, .28, 0], th: .05, normal: [0, 0, 1] },
+    flip: { r0: [dpX(.255), DLP.cy(.255) - DLP.rBot(.255) * 0.45, .156], r1: [dpX(.31), DLP.cy(.31) - DLP.rBot(.31) * 0.45, .16], tip: [.3, -.285, .33], cL: [.52, -.2, .27], cT: [.4, -.17, .19], th: .045 },
+    fluke: { r0: [-.985, 0, 0], r1: [-1.13, 0, 0], tip: [-1.22, 0, .275], cL: [-1.04, 0, .2], cT: [-1.2, 0, .12], th: .04, normal: [0, 1, 0] }
+  };
+  function dolphinHeat(P) {
+    const dE = Math.min(P.distanceTo(DP_EYE), P.distanceTo(V3(DP_EYE.x, DP_EYE.y, -DP_EYE.z)));
+    const dB = P.distanceTo(DP_BLOW);
+    return 30 + 4 * Math.exp(-Math.pow(dE / 0.035, 2)) + 3 * Math.exp(-Math.pow(dB / 0.04, 2));
+  }
+  function buildDolphin() {
+    const skin = [];
+    const capeLine = prof([[0.06, 0.75], [0.12, 0.45], [0.25, 0.2], [0.42, 0.05], [0.55, 0.12], [0.68, 0.45], [0.78, 0.9]]);
+    skin.push(loftBody(Object.assign({ nB: 190, nU: 60 }, DLP, {
+      color: (b, sa, ca, P) => {
+        let c = mixC(DP_BELLY, DP_FLANK, sstep(-0.5, 0.05, sa));
+        const cl = capeLine(clamp(b, 0.06, 0.78));
+        const cape = sstep(cl - 0.14, cl + 0.1, sa) * sstep(0.04, 0.1, b) * (1 - sstep(0.74, 0.82, b));
+        c = mixC(c, DP_CAPE, cape * 0.92);
+        c = mixC(c, DP_FIN, sstep(0.84, 0.97, b) * sstep(-0.6, 0.2, sa) * 0.7);
+        if (b > 0.24 && b < 0.72 && sa < -0.3) { const h = hash3(Math.round(P.x * 60), Math.round(P.y * 60), Math.round(P.z * 60)); if (h > 0.84) c = mixC(c, [0.32, 0.35, 0.39], 0.75); }
+        const dE = Math.min(P.distanceTo(DP_EYE), P.distanceTo(V3(DP_EYE.x, DP_EYE.y, -DP_EYE.z)));
+        c = mixC(c, DP_CAPE, (1 - sstep(0.02, 0.05, dE)) * 0.55);
+        if (b < 0.02) c = mixC(c, DP_BELLY, 0.4);
+        const n = 0.97 + 0.04 * hash3(P.x * 30, P.y * 30, P.z * 30);
+        return [c[0] * n, c[1] * n, c[2] * n];
+      },
+      heat: (b, sa, ca, P) => dolphinHeat(P) + 1.3 * sstep(0.9, 1.0, b) + 0.5 * (1 - sstep(0.22, 0.34, b)) * sstep(0.18, 0.24, b) * (sa < 0 ? 1 : 0)
+    })));
+    const finHeat = (v, c) => mix(31.6, 33.6, sstep(0.0, 0.3, v));
+    skin.push(finGeo(Object.assign({}, DP_FINS.dor, { nV: 20, color: (v, c) => mixC(DP_CAPE, DP_FIN, 0.3), heat: finHeat })));
+    skin.push(...finPair(Object.assign({}, DP_FINS.flip, { nV: 18, color: (v, c) => mixC(DP_FIN, DP_CAPE, 0.4), heat: finHeat })));
+    skin.push(...finPair(Object.assign({}, DP_FINS.fluke, { nV: 18, color: (v, c) => DP_FIN, heat: finHeat })));
+    for (const zs of [1, -1]) {
+      const E = bodyPt(DLP, 0.12, -0.05, -0.005); E.z *= zs;
+      skin.push(ellip(0.012, 0.011, 0.011, E.x, E.y, E.z, 0x0b0c0f, 34, 0, 12, 8));
+      const pts = [];
+      for (let k = 0; k <= 7; k++) { const t = k / 7, b = mix(0.012, 0.112, t); const P = bodyPt(DLP, b, mix(-0.2, -0.02, t * t), 0.001); P.z *= zs; pts.push(P); }
+      skin.push(tube(pts, 0.0028, 0.0028, 0x3a4048, 30.2, 0, 20, 5));
+    }
+    const bh = [];
+    for (let k = 0; k <= 4; k++) { const t = k / 4; bh.push(bodyPt(DLP, 0.152 - Math.sin(t * Math.PI) * 0.006, Math.PI / 2 + (t - 0.5) * 0.56, 0.0012)); }
+    skin.push(tube(bh, 0.0055, 0.0055, 0x1a1e23, 33, 6, 12, 6));
+    skin.push(...cutCaps(DLP, DP_CUT_B,
+      f => f < 0.72 ? 37 - 0.4 * f * f : mix(36.6, 30.2, sstep(0.72, 1.0, f)),
+      f => f > 0.97 ? DP_FLANK : (f > 0.74 ? hexArr(0xf1e6c8) : hexArr(0x8e2434))));
+    const skinGeo = mergeGeos(skin);
+
+    // ---- Bộ xương CỨNG
+    const B = 0xeee4cc, bone = [];
+    bone.push(tube([V3(1.245, -0.028, 0), V3(1.16, -0.024, 0), V3(1.06, -0.012, 0)], 0.011, 0.03, B, 30, 0, 20, 8));
+    bone.push(ellip(0.1, 0.085, 0.095, 0.94, 0.02, 0, B));
+    bone.push(ellip(0.09, 0.024, 0.07, 1.01, 0.005, 0, B));
+    for (const zs of [1, -1]) bone.push(tube([V3(1.235, -0.045, 0.006 * zs), V3(1.12, -0.055, 0.03 * zs), V3(1.0, -0.068, 0.058 * zs), V3(0.93, -0.05, 0.07 * zs), V3(0.91, -0.02, 0.072 * zs)], 0.008, 0.012, B, 30, 0, 24, 6));
+    const yc = x => { const b = clamp(bAtX(DLP, x), 0, 1); return DLP.cy(b) + 0.3 * DLP.rTop(b) - 0.04 * sstep(0.85, 1.0, b); };
+    const xs = [];
+    for (let i = 0; i < 7; i++) xs.push(0.86 - i * 0.009);
+    for (let x = 0.79; x > -1.12; x -= 0.0335) xs.push(x);
+    const colPts = xs.map(x => V3(x, yc(x), 0));
+    bone.push(tube(colPts.filter((_, i) => i % 3 === 0), 0.012, 0.004, 0xd9ceb4, 30, 0, 80, 6));
+    xs.forEach((x, i) => {
+      const b = clamp(bAtX(DLP, x), 0, 1), y = yc(x);
+      const rc = mix(0.03, 0.007, sstep(0.25, 1.0, b));
+      bone.push(ellip(i < 7 ? 0.004 : 0.012, rc, rc, x, y, 0, B, 30, 0, 8, 6));
+      if (x < 0.76 && x > -0.4) { const hs = mix(0.03, 0.075, sstep(0.76, 0.2, x)) * (1 - sstep(-0.1, -0.4, x) * 0.6); bone.push(tube([V3(x, y + rc * 0.8, 0), V3(x - 0.025, y + rc + hs, 0)], 0.006, 0.004, B, 30, 0, 4, 5)); }
+      if (x < -0.33 && x > -0.86) bone.push(tube([V3(x, y - rc * 0.8, 0), V3(x - 0.018, y - rc - 0.042 * (1 - sstep(-0.6, -0.86, x)), 0)], 0.005, 0.003, B, 30, 0, 4, 5));
+      if (x < 0.32 && x > -0.42) for (const zs of [1, -1]) bone.push(tube([V3(x, y, rc * 0.8 * zs), V3(x - 0.01, y - 0.01, (rc + 0.045) * zs)], 0.004, 0.003, B, 30, 0, 4, 5));
+    });
+    for (let i = 0; i < 13; i++) {
+      const x = 0.76 - i * 0.033, b = bAtX(DLP, x), y = yc(x), sR = DLP.rSide(b) * 0.86, bot = DLP.cy(b) - DLP.rBot(b), tru = i < 7;
+      for (const zs of [1, -1]) {
+        const pts = [V3(x, y, 0.03 * zs), V3(x - 0.02, y - 0.03, sR * zs), V3(x - 0.05, mix(y, bot, 0.6), sR * 0.85 * zs)];
+        if (tru) pts.push(V3(x - 0.06, bot * 0.84, sR * 0.22 * zs)); else pts.push(V3(x - 0.07, mix(y, bot, 0.82), sR * 0.6 * zs));
+        bone.push(tube(pts, 0.0075, 0.0055, B, 30, 0, 20, 5));
+      }
+    }
+    bone.push(tube([V3(0.76, dpBotY(bAtX(DLP, 0.76)) * 0.84, 0), V3(0.66, dpBotY(bAtX(DLP, 0.66)) * 0.85, 0), V3(0.55, dpBotY(bAtX(DLP, 0.55)) * 0.86, 0)], 0.013, 0.01, B, 30, 0, 10, 6));
+    // chi trước: bả vai, xương cánh tay, quay – trụ, cổ tay, 5 ngón (ngón II, III rất nhiều đốt)
+    for (const zs of [1, -1]) {
+      const F = DP_FINS.flip, fp = (v, c) => finPoint(F, v, c, zs);
+      bone.push(ellip(0.07, 0.085, 0.012, 0.70, 0.0, 0.142 * zs, B));
+      bone.push(tube([V3(0.69, -0.06, 0.137 * zs), fp(0.05, 0.45), fp(0.14, 0.47)], 0.02, 0.016, B, 30, 0, 10, 7));
+      bone.push(tube([fp(0.15, 0.34), fp(0.32, 0.37)], 0.011, 0.01, B, 30, 0, 6, 6));
+      bone.push(tube([fp(0.15, 0.6), fp(0.32, 0.6)], 0.011, 0.01, B, 30, 0, 6, 6));
+      for (let k = 0; k < 6; k++) { const P = fp(0.36 + (k % 2) * 0.04, 0.3 + Math.floor(k / 2) * 0.16); bone.push(ellip(0.012, 0.009, 0.009, P.x, P.y, P.z, B, 30, 0, 8, 6)); }
+      const DIG = [[0.2, 0.5, 2, 0.36], [0.36, 0.96, 9, 0.42], [0.5, 0.9, 7, 0.5], [0.64, 0.7, 4, 0.58], [0.78, 0.55, 2, 0.66]];
+      for (const [c0, vEnd, nPh, c1] of DIG) {
+        const pts = [];
+        for (let s = 0; s <= nPh + 1; s++) { const t = s / (nPh + 1); pts.push(fp(mix(0.44, vEnd, t), mix(c0, c1, t))); }
+        for (let s = 0; s < pts.length - 1; s++) {
+          const a = pts[s].clone().lerp(pts[s + 1], 0.08), e = pts[s].clone().lerp(pts[s + 1], 0.92);
+          const r = mix(0.0085, 0.0035, s / pts.length);
+          bone.push(tube([a, e], r, r * 0.9, B, 30, 0, 3, 5));
+        }
+      }
+      const pb = bAtX(DLP, -0.28), py = DLP.cy(pb) - DLP.rBot(pb) * 0.55;
+      bone.push(tube([V3(-0.24, py, 0.036 * zs), V3(-0.28, py - 0.006, 0.033 * zs), V3(-0.33, py - 0.01, 0.028 * zs)], 0.006, 0.0045, B, 30, 0, 8, 5));
+    }
+    const boneGeo = mergeGeos(bone);
+
+    // ---- Nội tạng: phổi (nhóm 2, phồng xẹp theo nhịp thở), khí quản nối lỗ thở, tim 4 ngăn (nhóm 1), dưa + mỡ hàm + tai (nhóm 3)
+    const org = [];
+    for (const zs of [1, -1]) {
+      org.push(ellip(0.25, 0.088, 0.07, 0.47, 0.068, 0.072 * zs, 0xf39aaa, 30, 0, 20, 12, { aGroup: 2, aInfl: 1 }));
+      org.push(tube([V3(0.72, 0.08, 0), V3(0.68, 0.075, 0.04 * zs), V3(0.64, 0.07, 0.07 * zs)], 0.01, 0.008, 0xf6b6c0, 30, 0, 8, 6, { aGroup: 2, aInfl: 0 }));
+      org.push(ellip(0.11, 0.011, 0.013, 1.06, -0.05, 0.03 * zs, 0xffd34d, 30, 0, 14, 6, { aGroup: 3, aInfl: 0 }));
+      org.push(ellip(0.022, 0.018, 0.02, 0.9, -0.045, 0.062 * zs, 0xffe08a, 30, 0, 10, 8, { aGroup: 3, aInfl: 0 }));
+      org.push(ellip(0.03, 0.028, 0.03, 0.665, -0.035, 0.03 * zs, 0x8f1529, 30, 0, 10, 8, { aGroup: 1, aInfl: 0 }));
+    }
+    org.push(tube([V3(0.72, 0.08, 0), V3(0.8, 0.085, 0), V3(0.875, 0.13, 0), V3(0.903, 0.175, 0)], 0.016, 0.012, 0xf6b6c0, 30, 0, 16, 8, { aGroup: 2, aInfl: 0 }));
+    org.push(ellip(0.055, 0.06, 0.05, 0.63, -0.08, 0, 0xc41e3a, 30, 0, 14, 10, { aGroup: 1, aInfl: 0 }));
+    org.push(tube([V3(0.65, -0.03, 0), V3(0.67, 0.02, 0), V3(0.62, 0.04, 0), V3(0.55, 0.035, 0)], 0.011, 0.009, 0xc41e3a, 30, 0, 12, 6, { aGroup: 1, aInfl: 0 }));
+    org.push(ellip(0.088, 0.066, 0.058, 1.03, 0.064, 0, 0xffd34d, 30, 0, 16, 12, { aGroup: 3, aInfl: 0 }));
+    const organGeo = mergeGeos(org);
+    return { skinGeo, boneGeo, organGeo };
+  }
+
+  // ============================================================ 6. CẢNH CHÍNH: nền nước, đáy cát trôi, rạn san hô, mặt nước, phù du
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(38, 1, 0.05, 120);
+  const FLOOR_Y = -2.2, SURF_Y = 3.2, FLOW_SPEED = 0.9;
+
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(70, 32, 16), new THREE.ShaderMaterial({
+    uniforms: { uThermal: U.uThermal, uThermCol: U.uThermCol, uFogCol: U.uFogCol },
+    side: THREE.BackSide, depthWrite: false,
+    vertexShader: `varying vec3 vD; void main() { vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform float uThermal; uniform vec3 uThermCol; uniform vec3 uFogCol; varying vec3 vD;
+      void main() {
+        float y = vD.y;
+        vec3 c = mix(vec3(0.01, 0.07, 0.14), uFogCol, smoothstep(-0.45, 0.05, y));
+        c = mix(c, vec3(0.32, 0.7, 0.84), smoothstep(0.08, 0.55, y));
+        c = mix(c, uThermCol * (0.9 + 0.15 * y), uThermal);
+        gl_FragColor = vec4(c, 1.0);
+      }`
+  }));
+  dome.renderOrder = -10;
+  scene.add(dome);
+
+  // Đáy cát: gợn sóng & caustics trôi theo dòng (con vật bơi tại chỗ, thế giới trôi về phía sau)
+  const floorGeo = new THREE.PlaneGeometry(76, 36, 150, 72);
+  floorGeo.rotateX(-Math.PI / 2);
+  const floor = new THREE.Mesh(floorGeo, new THREE.ShaderMaterial({
+    uniforms: Object.assign({}, U),
+    vertexShader: `uniform float uFlow; varying vec3 vWp; varying vec3 vNor; varying vec2 vQ;
+      float hgt(vec2 q) { return 0.07 * sin(0.9 * q.x + 0.4 * q.y) + 0.045 * sin(1.7 * q.x - 1.1 * q.y + 1.3) + 0.16 * sin(0.23 * q.x + 0.7) * cos(0.31 * q.y); }
+      void main() {
+        vec3 p = position; vec2 q = vec2(p.x + uFlow, p.z);
+        float h = hgt(q);
+        float hx = (hgt(q + vec2(0.05, 0.0)) - hgt(q - vec2(0.05, 0.0))) / 0.1;
+        float hz = (hgt(q + vec2(0.0, 0.05)) - hgt(q - vec2(0.0, 0.05))) / 0.1;
+        p.y += h; vQ = q;
+        vec4 wp = modelMatrix * vec4(p, 1.0); vWp = wp.xyz; vNor = normalize(vec3(-hx, 1.0, -hz));
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }`,
+    fragmentShader: GLSL_COMMON + `varying vec3 vWp; varying vec3 vNor; varying vec2 vQ;
+      void main() {
+        float rip = 0.5 + 0.5 * sin(vQ.x * 7.0 + 1.6 * sin(vQ.y * 1.3) + sin(vQ.y * 0.4));
+        float patchy = 0.5 + 0.5 * sin(vQ.x * 0.6 + 1.1) * sin(vQ.y * 0.8 - 0.4);
+        vec3 sand = mix(vec3(0.62, 0.56, 0.43), vec3(0.8, 0.73, 0.57), rip * 0.55 + patchy * 0.45);
+        vec3 col = shade(sand, normalize(vNor), vWp, 0.0, 0.0);
+        col = waterTint(col, vWp, 0.96);
+        col = mix(col, heatCol(27.8 + 0.3 * rip), uThermal);
+        gl_FragColor = vec4(col, 1.0);
+      }`
+  }));
+  floor.position.set(0, FLOOR_Y, -4);
+  scene.add(floor);
+
+  // Rạn san hô nền: 3 bản sao chu kỳ 24 m, cả nhóm trượt theo dòng → 1 draw call
+  const REEF_P = 24;
+  function lumpy(rx, ry, rz, cx, cy, cz, hex, seed, ws = 22, hs = 14) {
+    const g = new THREE.SphereGeometry(1, ws, hs, 0, TAU, 0, Math.PI * 0.62);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      const n = 1 + 0.22 * (hash3(x * 2.1 + seed, y * 2.1, z * 2.1) - 0.5) + 0.12 * Math.sin(x * 5 + seed) * Math.sin(z * 4.3);
+      p.setXYZ(i, x * n, y * n, z * n);
+    }
+    g.computeVertexNormals();
+    xform(g, V3(cx, cy, cz), null, V3(rx, ry, rz));
+    // vertex colors: rock base + algae/coral tints
+    const pg = paint(g, hex);
+    const c = pg.attributes.color, pp = pg.attributes.position;
+    for (let i = 0; i < c.count; i++) {
+      const h = hash3(pp.getX(i) * 3.3, pp.getY(i) * 3.3, pp.getZ(i) * 3.3), up = clamp((pp.getY(i) - cy) / ry, 0, 1);
+      const tint = h > 0.7 ? [0.42, 0.55, 0.32] : h < 0.18 ? [0.55, 0.36, 0.5] : null;
+      let r = c.getX(i), gg = c.getY(i), b = c.getZ(i);
+      if (tint) { r = mix(r, tint[0], 0.5); gg = mix(gg, tint[1], 0.5); b = mix(b, tint[2], 0.5); }
+      const k = 0.75 + 0.35 * up;
+      c.setXYZ(i, r * k, gg * k, b * k);
+    }
+    return pg;
+  }
+  function reefCluster(ox) {
+    const r = rng(101 + Math.round(ox)), list = [];
+    const CORAL = [0xd9897a, 0xc8b273, 0x7fb9a6, 0xb28fc4, 0xe2a35b, 0x8fb0d8];
+    for (let k = 0; k < 7; k++) {
+      const x = ox - 11 + k * 3.4 + r() * 1.6, z = -3.2 - r() * 6.5, s = 0.7 + r() * 1.1;
+      list.push(lumpy(1.2 * s, 0.75 * s, 0.95 * s, x, FLOOR_Y - 0.08, z, 0x6d6458, k * 3.7 + ox));
+      const top = FLOOR_Y - 0.08 + 0.7 * s;
+      // san hô não, san hô bàn, quạt biển, san hô cành trên mỗi mô đá
+      list.push(ellip(0.32 * s, 0.22 * s, 0.3 * s, x + 0.2 * s, top - 0.04, z + 0.1, CORAL[k % 6], 28, 0, 16, 10));
+      if (k % 2 === 0) {
+        const tg = new THREE.CylinderGeometry(0.62 * s, 0.5 * s, 0.06, 26, 1);
+        xform(tg, V3(x - 0.35 * s, top + 0.28 * s, z - 0.15), new THREE.Euler(0.05, 0, -0.06));
+        list.push(paint(tg, 0xbfae7a));
+        list.push(tube([V3(x - 0.35 * s, top - 0.2, z - 0.15), V3(x - 0.35 * s, top + 0.27 * s, z - 0.15)], 0.06 * s, 0.05 * s, 0xa8996e, 28, 0, 4, 8));
+      } else {
+        // quạt biển: lưới nhánh mảnh trên một mặt phẳng
+        const yaw = 0.3 + r() * 0.4, cY = Math.cos(yaw), sY = Math.sin(yaw), R = 0.72 * s, fc = k % 3 === 0 ? 0xc0566e : 0xd97a3a;
+        const bx0 = x - 0.2 * s, by0 = top - 0.12, bz0 = z - 0.2;
+        const fp = (u, v) => V3(bx0 + u * cY, by0 + v, bz0 - u * sY);
+        for (let j = 0; j < 7; j++) {
+          const a = mix(0.2, 0.8, j / 6) * Math.PI, w = (r() - 0.5) * 0.12;
+          list.push(tube([fp(0, 0), fp(Math.cos(a) * R * 0.4, Math.sin(a) * R * 0.4), fp(Math.cos(a + w) * R * 0.75, Math.sin(a + w) * R * 0.75), fp(Math.cos(a + w * 1.6) * R, Math.sin(a + w * 1.6) * R)], 0.022 * s, 0.009 * s, fc, 28, 0, 8, 5));
+        }
+        for (const rr of [0.5, 0.78]) {
+          const arc = [];
+          for (let j = 0; j <= 8; j++) { const a = mix(0.2, 0.8, j / 8) * Math.PI; arc.push(fp(Math.cos(a) * R * rr, Math.sin(a) * R * rr)); }
+          list.push(tube(arc, 0.008 * s, 0.008 * s, fc, 28, 0, 16, 4));
+        }
+      }
+      for (let j = 0; j < 4; j++) {
+        const bx = x + (r() - 0.5) * 1.3 * s, bz = z + 0.3 + r() * 0.4;
+        const pts = [V3(bx, top - 0.25 * s, bz), V3(bx + (r() - 0.5) * 0.2, top + 0.1 * s, bz + 0.05), V3(bx + (r() - 0.5) * 0.35, top + 0.35 * s, bz + (r() - 0.5) * 0.2)];
+        list.push(tube(pts, 0.04 * s, 0.022 * s, 0x9fc9b0, 28, 0, 8, 6));
+      }
+    }
+    for (let k = 0; k < 4; k++) {
+      const x = ox - 10 + k * 6 + r() * 2, z = 3 + r() * 2.5;
+      list.push(lumpy(0.55, 0.28, 0.45, x, FLOOR_Y - 0.05, z, 0x776d5f, k * 9.1 + ox, 14, 9));
+    }
+    return list;
+  }
+  const reefGeo = mergeGeos([...reefCluster(-REEF_P), ...reefCluster(0), ...reefCluster(REEF_P)]);
+  const reef = new THREE.Mesh(reefGeo, simpleMat({ side: THREE.DoubleSide, heat: 27.9 }));
+  reef.frustumCulled = false;
+  scene.add(reef);
+
+  // Mặt nước (nhìn từ dưới lên)
+  const surfGeo = new THREE.PlaneGeometry(90, 50, 1, 1);
+  surfGeo.rotateX(Math.PI / 2);
+  const surface = new THREE.Mesh(surfGeo, new THREE.ShaderMaterial({
+    uniforms: Object.assign({}, U),
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    vertexShader: `varying vec3 vWp; void main() { vec4 wp = modelMatrix * vec4(position, 1.0); vWp = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }`,
+    fragmentShader: GLSL_COMMON + `varying vec3 vWp;
+      void main() {
+        float c = caustic(vWp.xz * 0.7 + vec2(uFlow * 0.7, 0.0), uTime * 0.8);
+        float d = length(cameraPosition.xz - vWp.xz);
+        vec3 col = mix(vec3(0.22, 0.58, 0.72), vec3(0.85, 0.97, 1.0), c * 0.8);
+        col = mix(col, vec3(0.9, 0.95, 0.85) * 0.9, uThermal * 0.6);
+        gl_FragColor = vec4(col, (0.55 + 0.35 * c) * (1.0 - smoothstep(14.0, 40.0, d)));
+      }`
+  }));
+  surface.position.y = SURF_Y;
+  surface.renderOrder = 5;
+  scene.add(surface);
+
+  // Phù du lơ lửng (trôi theo dòng, quấn vòng bằng mod trong shader)
+  const NPL = 500, plPos = new Float32Array(NPL * 3), plSeed = new Float32Array(NPL);
+  { const r = rng(7); for (let i = 0; i < NPL; i++) { plPos[i * 3] = (r() - 0.5) * 30; plPos[i * 3 + 1] = FLOOR_Y + 0.2 + r() * (SURF_Y - FLOOR_Y - 0.3); plPos[i * 3 + 2] = -8 + r() * 13; plSeed[i] = r(); } }
+  const plGeo = new THREE.BufferGeometry();
+  plGeo.setAttribute('position', new THREE.BufferAttribute(plPos, 3));
+  plGeo.setAttribute('aSeed', new THREE.BufferAttribute(plSeed, 1));
+  const plankton = new THREE.Points(plGeo, new THREE.ShaderMaterial({
+    uniforms: { uFlow: U.uFlow, uTime: U.uTime, uPixelRatio: U.uPixelRatio, uThermal: U.uThermal },
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `attribute float aSeed; uniform float uFlow, uTime, uPixelRatio; varying float vS;
+      void main() {
+        vec3 p = position;
+        p.x = mod(p.x - uFlow + 15.0, 30.0) - 15.0;
+        p.y += sin(uTime * 0.45 + aSeed * 30.0) * 0.08;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_PointSize = (1.4 + aSeed * 2.6) * uPixelRatio * (7.0 / max(0.5, -mv.z));
+        vS = aSeed; gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `uniform float uThermal; varying float vS;
+      void main() { vec2 d = gl_PointCoord - 0.5; float a = smoothstep(0.5, 0.0, length(d)); gl_FragColor = vec4(vec3(0.6, 0.9, 1.0) * a * (0.35 + 0.3 * vS) * (1.0 - uThermal * 0.8), 1.0); }`
+  }));
+  plankton.frustumCulled = false;
+  scene.add(plankton);
+
+  // ============================================================ 7. HAI CON VẬT TRONG CẢNH
+  const DP_DEPTH = 0.75, SH_DEPTH = -0.5;
+  const swSh = makeSwim({ headX: 0.75, len: 1.5, a0: 0.015, a1: 0.085, s0: 0, k: 5.5, vert: false, cutX: shX(SH_CUT_B) });
+  const swDp = makeSwim({ headX: 1.25, len: 2.5, a0: 0.008, a1: 0.092, s0: 0.3, k: 5.0, vert: true, cutX: dpX(DP_CUT_B) });
+  const SHG = buildShark(), DPG = buildDolphin();
+  function makeAnimal(G, sw, isCart, y) {
+    const g = new THREE.Group();
+    const skin = new THREE.Mesh(G.skinGeo, skinMat(sw));
+    const bone = new THREE.Mesh(G.boneGeo, boneMat(sw, isCart));
+    const organ = new THREE.Mesh(G.organGeo, organMat(sw));
+    skin.renderOrder = 3; organ.renderOrder = 2;
+    [skin, bone, organ].forEach(m => { m.frustumCulled = false; g.add(m); });
+    bone.visible = false; organ.visible = false;
+    g.position.y = y;
+    scene.add(g);
+    return { g, skin, bone, organ, sw };
+  }
+  const SH = makeAnimal(SHG, swSh, true, SH_DEPTH);
+  const DP = makeAnimal(DPG, swDp, false, DP_DEPTH);
+  function setXray(A, x) {
+    const m = A.skin.material;
+    m.uniforms.uXray.value = x;
+    const tr = x > 0.001;
+    if (m.transparent !== tr) { m.transparent = tr; m.depthWrite = !tr; }
+  }
+  // fast local → world (call after updateMatrixWorld once per frame)
+  const _lw = new THREE.Vector3();
+  function toWorld(A, x, y, z, out) {
+    const sw = A.sw, f = swimFJS(sw, x), v = sw.uVert.value > 0.5;
+    _lw.set(x + (x > sw.uCutX.value ? sw.uGap.value : 0), y + (v ? f : 0), z + (v ? 0 : f));
+    return (out || new THREE.Vector3()).copy(_lw).applyMatrix4(A.g.matrixWorld);
+  }
+
+  // Thước 1 m (10 đoạn 10 cm)
+  const rulerList = [];
+  for (let i = 0; i < 10; i++) {
+    const g = new THREE.BoxGeometry(0.1, 0.022, 0.022);
+    xform(g, V3(-0.45 + i * 0.1, 0, 0));
+    rulerList.push(paint(g, i % 2 ? 0x1e293b : 0xf8fafc));
+  }
+  for (const x of [-0.5, 0.5]) { const g = new THREE.BoxGeometry(0.008, 0.08, 0.008); xform(g, V3(x, 0.02, 0)); rulerList.push(paint(g, 0xfacc15)); }
+  const ruler = new THREE.Mesh(mergeGeos(rulerList), simpleMat({ maxFog: 0.25 }));
+  ruler.position.set(0, -1.05, 0.45);
+  scene.add(ruler);
+
+  // ---------------------------------------------------------------- Hạt dùng chung (vệt nước sau đuôi, dòng nước qua mang, tia phun lỗ thở)
+  function pointCloud(n, additive, sizeK) {
+    const geo = new THREE.BufferGeometry();
+    const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), sz = new Float32Array(n);
+    for (let i = 0; i < n; i++) pos[i * 3 + 1] = -99;
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    geo.setAttribute('aSize', new THREE.BufferAttribute(sz, 1));
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { uPixelRatio: U.uPixelRatio, uK: { value: sizeK } },
+      transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
+      vertexShader: `attribute vec3 color; attribute float aSize; uniform float uPixelRatio, uK; varying vec3 vC; varying float vA;
+        void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = aSize * uK * uPixelRatio * (8.0 / max(0.4, -mv.z)); vC = color; vA = step(0.001, aSize); gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `varying vec3 vC; varying float vA;
+        void main() { float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.1, d) * vA; gl_FragColor = vec4(vC * a, a); }`
+    });
+    const pts = new THREE.Points(geo, mat);
+    pts.frustumCulled = false;
+    scene.add(pts);
+    return { pts, pos, col, sz, n, geo };
+  }
+  const flush = pc => { pc.geo.attributes.position.needsUpdate = true; pc.geo.attributes.color.needsUpdate = true; pc.geo.attributes.aSize.needsUpdate = true; };
+
+  // Vệt nước: 3 nguồn (thùy đuôi cá mập, 2 mép đuôi cá heo)
+  const TRAIL_N = 80, TRAIL_SRC = [[SH, [-0.6, 0.1, 0]], [DP, [-1.2, 0, 0.26]], [DP, [-1.2, 0, -0.26]]];
+  const trails = pointCloud(TRAIL_N * 3, true, 1.0);
+  const trailAge = new Float32Array(TRAIL_N * 3).fill(9);
+  let trailHead = 0, trailAcc = 0;
+  function updateTrails(dt, on, fk = 1) {
+    trails.pts.visible = on;
+    if (!on) return;
+    trailAcc += dt;
+    const tmp = new THREE.Vector3();
+    while (trailAcc > 1 / 40) {
+      trailAcc -= 1 / 40;
+      TRAIL_SRC.forEach(([A, p], s) => {
+        const i = s * TRAIL_N + trailHead;
+        toWorld(A, p[0], p[1], p[2], tmp);
+        trails.pos[i * 3] = tmp.x; trails.pos[i * 3 + 1] = tmp.y; trails.pos[i * 3 + 2] = tmp.z;
+        trailAge[i] = 0;
+      });
+      trailHead = (trailHead + 1) % TRAIL_N;
+    }
+    for (let i = 0; i < TRAIL_N * 3; i++) {
+      trailAge[i] += dt;
+      const a = trailAge[i], k = Math.max(0, 1 - a / 2);
+      trails.pos[i * 3] -= FLOW_SPEED * fk * dt * 0.85;
+      trails.pos[i * 3 + 1] += dt * 0.04;
+      trails.col[i * 3] = 0.55 * k; trails.col[i * 3 + 1] = 0.85 * k; trails.col[i * 3 + 2] = 1.0 * k;
+      trails.sz[i] = k > 0 ? 1.2 + a * 2.2 : 0;
+    }
+    flush(trails);
+  }
+
+  // Dòng nước qua mang cá mập: vào miệng → hầu → 5 khe mang → ra hai bên sườn (xanh = giàu O₂, xám = đã lấy O₂)
+  const GILL_N = 160, gill = pointCloud(GILL_N, true, 0.9);
+  const gillSeed = Array.from({ length: GILL_N }, (_, i) => { const r = rng(300 + i); return [r(), r(), r(), r()]; });
+  const gillPath = (u, zs, j, o) => {
+    if (u < 0.35) { const t = u / 0.35; o.set(mix(0.78, 0.6, t), mix(-0.075, -0.03, t) + j[1] * 0.02, (j[2] - 0.5) * 0.03); }
+    else if (u < 0.55) { const t = (u - 0.35) / 0.2, x = mix(0.6, shX(0.16 + j[0] * 0.07), t); o.set(x, -0.025 + (j[1] - 0.5) * 0.05, zs * mix(0.01, SHK.rSide(bAtX(SHK, x)) * 1.02, t)); }
+    else { const t = (u - 0.55) / 0.45, x0 = shX(0.16 + j[0] * 0.07); o.set(x0 - t * 0.55, -0.025 + (j[1] - 0.5) * 0.06, zs * (SHK.rSide(bAtX(SHK, x0)) * 1.02 + t * 0.12)); }
+    return o;
+  };
+  function updateGills(on, simT) {
+    gill.pts.visible = on;
+    if (!on) return;
+    const L = V3(0, 0, 0), W = V3(0, 0, 0);
+    for (let i = 0; i < GILL_N; i++) {
+      const s = gillSeed[i], u = (simT * 0.32 + s[3]) % 1, zs = i % 2 ? 1 : -1;
+      gillPath(u, zs, s, L);
+      toWorld(SH, L.x, L.y, L.z, W);
+      gill.pos[i * 3] = W.x; gill.pos[i * 3 + 1] = W.y; gill.pos[i * 3 + 2] = W.z;
+      const rich = 1 - sstep(0.5, 0.6, u), fade = 1 - sstep(0.85, 1, u);
+      gill.col[i * 3] = mix(0.55, 0.25, rich) * fade; gill.col[i * 3 + 1] = mix(0.6, 0.8, rich) * fade; gill.col[i * 3 + 2] = mix(0.66, 1.0, rich) * fade;
+      gill.sz[i] = 1.1;
+    }
+    flush(gill);
+  }
+
+  // Tia phun hơi thở của cá heo
+  const SPRAY_N = 140, spray = pointCloud(SPRAY_N, false, 4.5);
+  const sprayV = new Float32Array(SPRAY_N * 3), sprayAge = new Float32Array(SPRAY_N).fill(9);
+  let sprayHead = 0, sprayAcc = 0;
+  function updateSpray(dt, emit) {
+    const anyAlive = emit || sprayAge.some(a => a < 1.4);
+    spray.pts.visible = anyAlive;
+    if (!anyAlive) return;
+    if (emit) {
+      sprayAcc += dt;
+      const B = toWorld(DP, DP_BLOW.x, DP_BLOW.y, 0);
+      const r = Math.random;
+      while (sprayAcc > 1 / 160) {
+        sprayAcc -= 1 / 160;
+        const i = sprayHead; sprayHead = (sprayHead + 1) % SPRAY_N;
+        spray.pos[i * 3] = B.x; spray.pos[i * 3 + 1] = B.y; spray.pos[i * 3 + 2] = B.z;
+        sprayV[i * 3] = (r() - 0.5) * 0.5 - 0.3; sprayV[i * 3 + 1] = 2.2 + r() * 1.2; sprayV[i * 3 + 2] = (r() - 0.5) * 0.5;
+        sprayAge[i] = 0;
+      }
+    }
+    for (let i = 0; i < SPRAY_N; i++) {
+      const a = (sprayAge[i] += dt);
+      if (a > 1.4) { spray.sz[i] = 0; continue; }
+      sprayV[i * 3 + 1] -= 3.6 * dt;
+      spray.pos[i * 3] += (sprayV[i * 3] - FLOW_SPEED * 0.4) * dt; spray.pos[i * 3 + 1] += sprayV[i * 3 + 1] * dt; spray.pos[i * 3 + 2] += sprayV[i * 3 + 2] * dt;
+      const k = 1 - a / 1.4;
+      spray.col[i * 3] = 0.95; spray.col[i * 3 + 1] = 0.98; spray.col[i * 3 + 2] = 1.0;
+      spray.sz[i] = (1.4 + a * 3) * k + 0.01;
+    }
+    flush(spray);
+  }
+
+  // ---------------------------------------------------------------- Vòng sóng: tiếng click định vị (đi / dội về) & điện trường quanh con mồi vùi cát
+  function ringMesh(nRings, span, color, width, speed) {
+    const SEG = 40, pos = [], aR = [], aA = [], aS = [], idx = [];
+    for (let r = 0; r < nRings; r++) {
+      const base = pos.length / 3;
+      for (let s = 0; s <= SEG; s++) for (const side of [-1, 1]) { pos.push(0, 0, 0); aR.push(r / nRings); aA.push(s / SEG * 2 - 1); aS.push(side); }
+      for (let s = 0; s < SEG; s++) { const a = base + s * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('aRing', new THREE.Float32BufferAttribute(aR, 1));
+    g.setAttribute('aAng', new THREE.Float32BufferAttribute(aA, 1));
+    g.setAttribute('aSide', new THREE.Float32BufferAttribute(aS, 1));
+    g.setIndex(idx);
+    const m = new THREE.Mesh(g, new THREE.ShaderMaterial({
+      uniforms: { uC: { value: V3(0, 0, 0) }, uE1: { value: V3(1, 0, 0) }, uE2: { value: V3(0, 1, 0) }, uDist: { value: 1 }, uSpan: { value: span }, uSpeed: { value: speed }, uW: { value: width }, uT: { value: 0 }, uCol: { value: new THREE.Color(color) }, uOn: { value: 1 } },
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      vertexShader: `attribute float aRing, aAng, aSide; uniform vec3 uC, uE1, uE2; uniform float uDist, uSpan, uSpeed, uW, uT; varying float vA;
+        void main() {
+          float ph = fract(uT * uSpeed + aRing);
+          float R = 0.03 + ph * uDist, th = aAng * uSpan;
+          vec3 p = uC + (R + aSide * uW) * (cos(th) * uE1 + sin(th) * uE2);
+          vA = (1.0 - ph) * smoothstep(0.0, 0.06, ph) * (1.0 - pow(abs(aAng), 3.0) * 0.8);
+          gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
+        }`,
+      fragmentShader: `uniform vec3 uCol; uniform float uOn; varying float vA; void main() { gl_FragColor = vec4(uCol * vA * uOn, 1.0); }`
+    }));
+    m.frustumCulled = false; m.visible = false;
+    scene.add(m);
+    return m;
+  }
+  const echoOut = ringMesh(5, 0.75, 0x7dd3fc, 0.012, 0.55);
+  const echoBack = ringMesh(4, 0.55, 0xfde047, 0.01, 0.55);
+  const eField = ringMesh(4, Math.PI, 0xfbbf24, 0.008, 0.45);
+  eField.material.uniforms.uE1.value.set(1, 0, 0); eField.material.uniforms.uE2.value.set(0, 0, 1); eField.material.uniforms.uDist.value = 0.6;
+
+  // Đàn cá nhỏ (mục tiêu định vị) — 14 con, 1 InstancedMesh
+  const fishGeo = mergeGeos([ellip(0.06, 0.022, 0.014, 0, 0, 0, 0xd7dde2), (() => { const g = new THREE.ConeGeometry(0.022, 0.04, 4); xform(g, V3(-0.07, 0, 0), new THREE.Euler(0, 0, Math.PI / 2), V3(1, 1, 0.3)); return paint(g, 0xf2c14e); })()]);
+  const SCHOOL = V3(2.4, 1.45, 0.25), SCHOOL_N = 14;
+  const school = new THREE.InstancedMesh(fishGeo, simpleMat({ maxFog: 0.8 }), SCHOOL_N);
+  school.frustumCulled = false; school.visible = false;
+  scene.add(school);
+  const schoolSeed = Array.from({ length: SCHOOL_N }, (_, i) => { const r = rng(500 + i); return [r() * TAU, 0.12 + r() * 0.22, (r() - 0.5) * 0.3, 0.6 + r() * 0.5]; });
+  const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s1 = V3(1, 1, 1), _p = V3(0, 0, 0);
+  function updateSchool(t) {
+    schoolSeed.forEach(([a0, r, dy, sp], i) => {
+      const a = a0 + t * sp;
+      _p.set(SCHOOL.x + Math.cos(a) * r, SCHOOL.y + dy + Math.sin(a * 1.7) * 0.03, SCHOOL.z + Math.sin(a) * r);
+      _e.set(0, -a - Math.PI / 2, 0); _q.setFromEuler(_e);
+      school.setMatrixAt(i, _m4.compose(_p, _q, _s1));
+    });
+    school.instanceMatrix.needsUpdate = true;
+  }
+
+  // Cá bơn vùi cát: con mồi phát điện trường yếu
+  const flatfish = new THREE.Mesh(mergeGeos([
+    ellip(0.17, 0.02, 0.11, 0, 0, 0, 0xa8936f),
+    ellip(0.012, 0.01, 0.012, 0.09, 0.016, 0.03, 0x1b1b1b), ellip(0.012, 0.01, 0.012, 0.1, 0.016, -0.01, 0x1b1b1b)
+  ]), simpleMat({ maxFog: 0.9 }));
+  flatfish.visible = false;
+  scene.add(flatfish);
+
+  // ============================================================ 8. CẢNH CẬN (khung phải 40%): da & răng
+  const sceneC = new THREE.Scene();
+  const camC = new THREE.PerspectiveCamera(36, 1, 0.02, 40);
+  const domeC = new THREE.Mesh(new THREE.SphereGeometry(30, 24, 12), new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false,
+    vertexShader: `varying vec3 vD; void main() { vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `varying vec3 vD; void main() { float y = vD.y; vec3 c = mix(vec3(0.01, 0.05, 0.1), vec3(0.03, 0.2, 0.3), smoothstep(-0.6, 0.7, y)); gl_FragColor = vec4(c, 1.0); }`
+  }));
+  sceneC.add(domeC);
+  const closeMat = () => simpleMat({ maxFog: 0.25 });
+
+  // ---- DA: miếng da cá mập (răng da / vảy tấm) & khối da cá heo (biểu bì, mỡ, cơ)
+  const skinGroup = new THREE.Group(); sceneC.add(skinGroup);
+  const SHP_Y = 0.42, DPB_Y = -0.42;
+  const shPatch = new THREE.Mesh(mergeGeos([
+    (() => { const g = new THREE.BoxGeometry(1.7, 0.1, 0.9, 1, 1, 1); xform(g, V3(0, SHP_Y - 0.05, 0)); return paint(g, 0x8a8274); })(),
+    (() => { const g = new THREE.BoxGeometry(1.7, 0.16, 0.9); xform(g, V3(0, SHP_Y - 0.18, 0)); return paint(g, 0xb4777a); })()
+  ]), closeMat());
+  skinGroup.add(shPatch);
+  // một chiếc răng da: tấm hình khiên có 3 gờ, chóp nhọn hướng về đuôi (+x)
+  const dentGeo = (() => {
+    const g = gridMesh(10, 8, (u, v, o) => {
+      const z = (u - 0.5) * 2, x = v;
+      const half = (1 - Math.pow(Math.abs(z), 2.2)) * (0.55 + 0.45 * Math.sin(Math.PI * Math.min(1, x * 1.3)));
+      const ridge = 0.35 * Math.pow(Math.cos(z * Math.PI * 1.5), 2) * (1 - x * 0.6);
+      o.p.set(x * 0.07, (0.012 + 0.018 * x + 0.01 * ridge) * (half > 0 ? 1 : 0), z * 0.03 * Math.max(0, half) * (1 - x * 0.75));
+    });
+    return paint(g, 0x9c9384);
+  })();
+  const DENT_NX = 22, DENT_NZ = 12, DENT_N = DENT_NX * DENT_NZ;
+  const dents = new THREE.InstancedMesh(dentGeo, simpleMat({ maxFog: 0.25, side: THREE.DoubleSide }), DENT_N);
+  { let i = 0; const r = rng(42);
+    for (let a = 0; a < DENT_NX; a++) for (let b = 0; b < DENT_NZ; b++) {
+      _p.set(-0.82 + a * 0.075 + (b % 2) * 0.037 + (r() - 0.5) * 0.01, SHP_Y, -0.4 + b * 0.07 + (r() - 0.5) * 0.008);
+      _e.set(0, (r() - 0.5) * 0.12, 0.08); _q.setFromEuler(_e);
+      dents.setMatrixAt(i++, _m4.compose(_p, _q, V3(1, 1, 1)));
+    } }
+  skinGroup.add(dents);
+  const dpBlock = new THREE.Mesh(mergeGeos([
+    (() => { const g = new THREE.BoxGeometry(1.7, 0.035, 0.9); xform(g, V3(0, DPB_Y - 0.0175, 0)); return paint(g, 0x7a838c); })(),
+    (() => { const g = new THREE.BoxGeometry(1.7, 0.26, 0.9); xform(g, V3(0, DPB_Y - 0.165, 0)); return paint(g, 0xf3e3b8); })(),
+    (() => { const g = new THREE.BoxGeometry(1.7, 0.2, 0.9); xform(g, V3(0, DPB_Y - 0.395, 0)); return paint(g, 0x8b2a36); })()
+  ]), closeMat());
+  skinGroup.add(dpBlock);
+  const fingerGeo = mergeGeos([
+    tube([V3(0, 0.03, 0), V3(-0.05, 0.16, 0), V3(-0.14, 0.42, 0)], 0.055, 0.06, 0xe9b99b, 28, 0, 12, 12),
+    ellip(0.032, 0.008, 0.03, 0.006, 0.05, 0, 0xf6d6cc)
+  ]);
+  const fingerSh = new THREE.Mesh(fingerGeo, closeMat()), fingerDp = new THREE.Mesh(fingerGeo, closeMat());
+  skinGroup.add(fingerSh, fingerDp);
+  // vảy da bong (cá heo thay lớp da ngoài sau vài giờ)
+  const FLAKE_N = 30, flakeGeo = new THREE.BufferGeometry(), flakePos = new Float32Array(FLAKE_N * 3), flakeSeed = [];
+  { const r = rng(9); for (let i = 0; i < FLAKE_N; i++) flakeSeed.push([(r() - 0.5) * 1.5, (r() - 0.5) * 0.8, r()]); }
+  flakeGeo.setAttribute('position', new THREE.BufferAttribute(flakePos, 3));
+  const flakes = new THREE.Points(flakeGeo, new THREE.ShaderMaterial({
+    uniforms: { uPixelRatio: U.uPixelRatio }, transparent: true, depthWrite: false,
+    vertexShader: `uniform float uPixelRatio; void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = 9.0 * uPixelRatio * (3.0 / max(0.3, -mv.z)); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `void main() { vec2 d = gl_PointCoord - 0.5; float a = smoothstep(0.5, 0.25, length(d * vec2(1.0, 1.8))); gl_FragColor = vec4(vec3(0.82, 0.86, 0.9), a * 0.7); }`
+  }));
+  flakes.frustumCulled = false;
+  skinGroup.add(flakes);
+
+  // ---- RĂNG: hàm cá mập (6 hàng thay liên tục như băng chuyền) & hàm cá heo (1 hàng răng nón)
+  const teethGroup = new THREE.Group(); sceneC.add(teethGroup);
+  const JAW_Y = 0.38, JAW_R = 0.2, TROWS = 6, TCOLS = 7;
+  const gumGeo = new THREE.CylinderGeometry(JAW_R * 0.92, JAW_R * 0.92, 1.4, 40, 1, true, 0, TAU);
+  gumGeo.rotateZ(Math.PI / 2);
+  const gum = new THREE.Mesh(paint(gumGeo, 0xd98a96), simpleMat({ maxFog: 0.25, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+  gum.material.uniforms.uOpacity.value = 0.5;
+  gum.position.y = JAW_Y; gum.renderOrder = 4;
+  const toothGeo = (() => {
+    const g = gridMesh(12, 10, (u, v, o) => {
+      const a = u * TAU, w = (1 - v) * (0.9 + 0.1 * Math.cos(v * 40));
+      o.p.set(Math.cos(a) * 0.045 * w, v * 0.12, Math.sin(a) * 0.012 * w);
+    }, true);
+    return paint(g, 0xf8f4ea);
+  })();
+  const sharkTeeth = new THREE.InstancedMesh(toothGeo, closeMat(), TROWS * TCOLS);
+  sharkTeeth.frustumCulled = false;
+  teethGroup.add(sharkTeeth, gum);
+  function updateSharkTeeth(t) {
+    const AX = V3(1, 0, 0);
+    let i = 0;
+    for (let r = 0; r < TROWS; r++) {
+      const ph = (t * 0.06 + r / TROWS) % 1;
+      const phi = mix(2.4, -0.32, ph);
+      const fall = sstep(0.93, 1.0, ph);
+      const grow = mix(0.45, 1, sstep(0, 0.45, ph));
+      for (let c = 0; c < TCOLS; c++) {
+        const x = -0.6 + c * 0.2 + (r % 2) * 0.1 - 0.05;
+        _p.set(x, JAW_Y + Math.cos(phi) * JAW_R * 0.9 - fall * 0.5, Math.sin(-phi) * JAW_R * 0.9 + fall * 0.15);
+        _q.setFromAxisAngle(AX, -phi);
+        const s = grow * (1 - fall * 0.6);
+        sharkTeeth.setMatrixAt(i++, _m4.compose(_p, _q, V3(s, s, s)));
+      }
+    }
+    sharkTeeth.instanceMatrix.needsUpdate = true;
+  }
+  const dpJaw = new THREE.Mesh(mergeGeos([
+    (() => { const g = new THREE.CylinderGeometry(0.075, 0.09, 1.45, 24, 1); g.rotateZ(Math.PI / 2); xform(g, V3(0, -0.62, 0)); return paint(g, 0xece2c8); })(),
+    (() => { const g = new THREE.CylinderGeometry(0.095, 0.1, 1.45, 24, 1, false, Math.PI * 0.15, Math.PI * 0.7); g.rotateZ(Math.PI / 2); xform(g, V3(0, -0.6, 0)); return paint(g, 0xd98a96); })(),
+    ...Array.from({ length: 12 }, (_, i) => { const g = new THREE.ConeGeometry(0.03, 0.12, 14); g.rotateZ(-0.12); xform(g, V3(-0.63 + i * 0.115, -0.47, 0)); return paint(g, 0xf8f4ea); })
+  ]), closeMat());
+  teethGroup.add(dpJaw);
+
+  // ============================================================ 9. TRÒ CHƠI "CÁ HAY THÚ?": 7 sinh vật (dựng cùng một bộ công cụ, chuẩn hóa dài ≈ 2,4 đơn vị)
+  const gameGroup = new THREE.Group(); gameGroup.position.set(0, 0.2, 0); gameGroup.visible = false;
+  scene.add(gameGroup);
+  const L = (x0, x1, rT, rB, rS, cy, color, extra) => loftBody(Object.assign({ x0, x1, rTop: prof(rT), rBot: prof(rB), rSide: prof(rS), cy: cy ? prof(cy) : null, nB: 110, nU: 40, color }, extra || {}));
+  const shade2 = (top, belly, k0 = -0.4, k1 = 0.2) => (b, sa) => mixC(hexArr(belly), hexArr(top), sstep(k0, k1, sa));
+  const fin = (o, hex) => finGeo(Object.assign({ color: () => hexArr(hex) }, o));
+  const finP = (o, hex) => finPair(Object.assign({ color: () => hexArr(hex) }, o));
+  const BUILD = {
+    ray() { // cá đuối gai độc chấm xanh: thân đĩa dẹt, bơi bằng vây ngực
+      const disc = gridMesh(48, 22, (u, v, o) => {
+        const a = u * TAU, ca = Math.cos(a), sa = Math.sin(a);
+        const R = 0.62 * (1 - 0.18 * Math.pow(Math.abs(ca), 3)) * (ca > 0 ? 1 : 0.92);
+        const r = R * Math.sin(v * Math.PI * 0.5 + 0.0001);
+        const top = (1 - v) * 0 + 1;
+        const yy = 0.09 * Math.pow(Math.cos(v * Math.PI * 0.5), 1.4);
+        o.p.set(ca * r * 0.9 + 0.15, 0, sa * r);
+        o.p.y = (u < 0.5 ? 1 : 1) * yy * top;
+        o.c = hexArr(0x8a6a4a);
+        const sp = hash3(Math.round(o.p.x * 18), 0, Math.round(o.p.z * 18));
+        if (sp > 0.86) o.c = hexArr(0x38bdf8);
+      });
+      const under = gridMesh(48, 10, (u, v, o) => { const a = u * TAU, R = 0.62 * (1 - 0.18 * Math.pow(Math.abs(Math.cos(a)), 3)) * (Math.cos(a) > 0 ? 1 : 0.92), r = R * Math.sin(v * Math.PI * 0.5); o.p.set(Math.cos(a) * r * 0.9 + 0.15, -0.03 * Math.cos(v * Math.PI * 0.5), -Math.sin(a) * r); o.c = hexArr(0xefe6d8); });
+      return [disc, under,
+        tube([V3(-0.4, 0.01, 0), V3(-0.8, 0.02, 0), V3(-1.2, 0.03, 0)], 0.045, 0.006, 0x6b5238, 28, 0, 24, 8),
+        tube([V3(-0.75, 0.04, 0), V3(-0.85, 0.07, 0)], 0.008, 0.002, 0xcfc7b8, 28, 0, 4, 5),
+        ellip(0.03, 0.025, 0.025, 0.5, 0.07, 0.07, 0x1c1a16), ellip(0.03, 0.025, 0.025, 0.5, 0.07, -0.07, 0x1c1a16)];
+    },
+    humpback() { // cá voi lưng gù: vây ngực rất dài màu trắng, u sần trên đầu
+      const parts = [L(1.2, -1.0,
+        [[0, .03], [.08, .09], [.2, .17], [.4, .2], [.6, .16], [.8, .08], [1, .04]],
+        [[0, .05], [.08, .14], [.2, .24], [.4, .25], [.6, .17], [.8, .08], [1, .04]],
+        [[0, .04], [.08, .14], [.2, .22], [.4, .22], [.6, .15], [.8, .07], [1, .03]], null,
+        (b, sa, ca, P) => { let c = mixC(hexArr(0xe6e6e6), hexArr(0x2a2e33), sstep(-0.75, -0.45, sa)); if (sa < -0.5 && b < 0.45 && Math.sin(P.z * 120) > 0.6) c = mixC(c, [0.15, 0.16, 0.18], 0.6); return c; })];
+      parts.push(...finP({ r0: [0.75, -0.13, 0.14], r1: [0.6, -0.12, 0.15], tip: [-0.02, -0.4, 0.72], cL: [0.55, -0.3, 0.5], cT: [0.2, -0.25, 0.4], th: 0.05 }, 0xeeeeee));
+      parts.push(fin({ r0: [-0.3, 0.16, 0], r1: [-0.42, 0.13, 0], tip: [-0.42, 0.25, 0], cL: [-0.34, 0.22, 0], cT: [-0.42, 0.18, 0], th: 0.03, normal: [0, 0, 1] }, 0x2a2e33));
+      parts.push(...finP({ r0: [-0.92, 0, 0], r1: [-1.04, 0, 0], tip: [-1.18, 0, 0.36], cL: [-1.0, 0, 0.25], cT: [-1.18, 0, 0.15], th: 0.04, normal: [0, 1, 0] }, 0x2a2e33));
+      const r = rng(5);
+      for (let i = 0; i < 16; i++) parts.push(ellip(0.016, 0.012, 0.016, 1.12 - r() * 0.3, 0.06 + r() * 0.06, (r() - 0.5) * 0.12, 0x3a3f45, 28, 0, 8, 6));
+      parts.push(ellip(0.02, 0.006, 0.01, 0.86, 0.165, 0.02, 0x111111), ellip(0.02, 0.006, 0.01, 0.86, 0.165, -0.02, 0x111111));
+      return parts;
+    },
+    seahorse() { // cá ngựa: đầu vuông góc thân, đuôi cuộn
+      const sp = new THREE.CatmullRomCurve3([V3(0.05, 0.85, 0), V3(0.12, 0.55, 0), V3(0.16, 0.2, 0), V3(0.08, -0.15, 0), V3(-0.05, -0.45, 0), V3(-0.02, -0.72, 0), V3(0.12, -0.8, 0), V3(0.18, -0.68, 0), V3(0.1, -0.6, 0)]);
+      const body = loftBody({ x0: 0, x1: 1, nB: 120, nU: 28, ex: 2.6,
+        rTop: prof([[0, .1], [.15, .16], [.3, .2], [.45, .14], [.6, .07], [.8, .035], [1, .015]]),
+        rBot: prof([[0, .1], [.15, .16], [.3, .2], [.45, .14], [.6, .07], [.8, .035], [1, .015]]),
+        rSide: prof([[0, .09], [.15, .13], [.3, .14], [.45, .1], [.6, .055], [.8, .03], [1, .014]]),
+        spine: (b, o) => o.copy(sp.getPoint(b)), capEnd: true,
+        color: (b, sa, ca, P) => { const ring = 0.5 + 0.5 * Math.cos(b * 120); return mixC(hexArr(0xe0a326), hexArr(0xb06d12), ring * 0.6); } });
+      const head = [ellip(0.13, 0.11, 0.09, 0.12, 0.9, 0, 0xe0a326), tube([V3(0.2, 0.92, 0), V3(0.38, 0.9, 0), V3(0.5, 0.88, 0)], 0.05, 0.035, 0xd4961f, 28, 0, 10, 10),
+        ellip(0.03, 0.03, 0.02, 0.16, 0.95, 0.075, 0x1a1a1a), ellip(0.03, 0.03, 0.02, 0.16, 0.95, -0.075, 0x1a1a1a),
+        tube([V3(0.06, 0.98, 0), V3(0.04, 1.06, 0)], 0.03, 0.015, 0xb06d12, 28, 0, 6, 8)];
+      const dfin = fin({ r0: [-0.12, 0.25, 0], r1: [-0.1, -0.02, 0], tip: [-0.28, 0.1, 0], cL: [-0.26, 0.24, 0], cT: [-0.24, 0.0, 0], th: 0.012, normal: [0, 0, 1] }, 0xf4d27a);
+      return [body, ...head, dfin];
+    },
+    dugong() { // bò biển: mõm cụp xuống, đuôi ngang có khía
+      const parts = [L(1.15, -0.95,
+        [[0, .1], [.08, .16], [.2, .24], [.45, .27], [.7, .18], [.9, .07], [1, .04]],
+        [[0, .14], [.08, .2], [.2, .28], [.45, .3], [.7, .18], [.9, .07], [1, .04]],
+        [[0, .12], [.08, .2], [.2, .27], [.45, .3], [.7, .19], [.9, .08], [1, .04]], [[0, -.1], [.12, -.02], [.3, 0], [1, 0]],
+        shade2(0x8a7d72, 0xbfb3a6))];
+      parts.push(ellip(0.1, 0.12, 0.13, 1.12, -0.12, 0, 0xa69686));
+      parts.push(...finP({ r0: [0.75, -0.2, 0.2], r1: [0.62, -0.2, 0.22], tip: [0.62, -0.45, 0.42], cL: [0.78, -0.36, 0.34], cT: [0.55, -0.32, 0.32], th: 0.05 }, 0x7d7166));
+      parts.push(...finP({ r0: [-0.86, 0, 0], r1: [-1.0, 0, 0], tip: [-1.2, 0, 0.42], cL: [-0.95, 0, 0.28], cT: [-1.16, 0, 0.12], th: 0.045, normal: [0, 1, 0] }, 0x7d7166));
+      parts.push(ellip(0.018, 0.016, 0.016, 1.0, 0.05, 0.18, 0x1a1a1a), ellip(0.018, 0.016, 0.016, 1.0, 0.05, -0.18, 0x1a1a1a));
+      parts.push(ellip(0.02, 0.008, 0.012, 1.16, 0.04, 0.03, 0x2a2a2a), ellip(0.02, 0.008, 0.012, 1.16, 0.04, -0.03, 0x2a2a2a));
+      const r = rng(8);
+      for (let i = 0; i < 14; i++) parts.push(tube([V3(1.18, -0.08 - r() * 0.12, (r() - 0.5) * 0.2), V3(1.23, -0.1 - r() * 0.14, (r() - 0.5) * 0.24)], 0.004, 0.002, 0xe9e1d4, 28, 0, 3, 4));
+      return parts;
+    },
+    whaleshark() { // cá mập voi: đầu bẹt rộng, chấm trắng, đuôi dọc
+      const parts = [L(1.1, -0.55,
+        [[0, .06], [.06, .09], [.2, .15], [.45, .17], [.7, .12], [.9, .06], [1, .045]],
+        [[0, .06], [.06, .1], [.2, .15], [.45, .16], [.7, .1], [.9, .05], [1, .04]],
+        [[0, .16], [.06, .2], [.2, .23], [.45, .21], [.7, .13], [.9, .06], [1, .04]], null,
+        (b, sa, ca, P) => { let c = mixC(hexArr(0xe8edf0), hexArr(0x3d5566), sstep(-0.45, -0.1, sa)); if (sa > -0.2) { const gx = P.x * 22, gz = P.z * 22 + P.y * 22; const d = Math.hypot(gx - Math.round(gx), gz - Math.round(gz)); if (d < 0.22) c = mixC(c, [0.93, 0.95, 0.96], 0.9); } return c; })];
+      parts.push(fin({ r0: [-0.0, 0.14, 0], r1: [-0.22, 0.12, 0], tip: [-0.26, 0.38, 0], cL: [-0.08, 0.33, 0], cT: [-0.22, 0.2, 0], th: 0.035, normal: [0, 0, 1] }, 0x3d5566));
+      parts.push(...finP({ r0: [0.55, -0.1, 0.16], r1: [0.4, -0.1, 0.16], tip: [0.25, -0.3, 0.52], cL: [0.48, -0.22, 0.38], cT: [0.32, -0.18, 0.3], th: 0.04 }, 0x3d5566));
+      parts.push(fin({ r0: [-0.5, 0.04, 0], r1: [-0.62, 0, 0], tip: [-0.95, 0.5, 0], cL: [-0.65, 0.35, 0], cT: [-0.72, 0.15, 0], th: 0.04, normal: [0, 0, 1] }, 0x3d5566));
+      parts.push(fin({ r0: [-0.52, -0.03, 0], r1: [-0.64, 0, 0], tip: [-0.85, -0.38, 0], cL: [-0.62, -0.25, 0], cT: [-0.74, -0.12, 0], th: 0.035, normal: [0, 0, 1] }, 0x3d5566));
+      for (let i = 0; i < 5; i++) for (const zs of [1, -1]) parts.push(tube([V3(0.78 - i * 0.05, 0.06, zs * 0.205), V3(0.77 - i * 0.05, -0.02, zs * 0.225), V3(0.76 - i * 0.05, -0.09, zs * 0.19)], 0.006, 0.006, 0x253744, 28, 0, 8, 5));
+      parts.push(tube([V3(1.08, -0.02, 0.15), V3(1.115, -0.025, 0), V3(1.08, -0.02, -0.15)], 0.012, 0.012, 0x1d2a33, 28, 0, 12, 6));
+      parts.push(ellip(0.014, 0.012, 0.012, 1.0, 0.03, 0.18, 0x111111), ellip(0.014, 0.012, 0.012, 1.0, 0.03, -0.18, 0x111111));
+      return parts;
+    },
+    seal() { // hải cẩu: 2 chân chèo sau quẫy sang ngang (giống cá!)
+      const parts = [L(1.05, -0.8,
+        [[0, .03], [.05, .1], [.12, .13], [.18, .11], [.3, .2], [.5, .24], [.75, .15], [.92, .07], [1, .04]],
+        [[0, .03], [.05, .09], [.12, .12], [.18, .11], [.3, .2], [.5, .23], [.75, .14], [.92, .06], [1, .04]],
+        [[0, .04], [.05, .1], [.12, .13], [.18, .12], [.3, .21], [.5, .25], [.75, .15], [.92, .07], [1, .04]], null,
+        (b, sa, ca, P) => { let c = mixC(hexArr(0xcfc6b8), hexArr(0x6b665f), sstep(-0.5, 0.3, sa)); if (hash3(Math.round(P.x * 30), Math.round(P.y * 30), Math.round(P.z * 30)) > 0.85) c = mixC(c, [0.2, 0.19, 0.18], 0.7); return c; })];
+      parts.push(ellip(0.035, 0.035, 0.03, 0.93, 0.05, 0.085, 0x0d0d0d), ellip(0.035, 0.035, 0.03, 0.93, 0.05, -0.085, 0x0d0d0d));
+      parts.push(ellip(0.025, 0.018, 0.02, 1.05, 0.0, 0, 0x222222));
+      for (const zs of [1, -1]) for (let i = 0; i < 4; i++) parts.push(tube([V3(1.03, -0.01 - i * 0.012, zs * 0.03), V3(1.07, -0.02 - i * 0.02, zs * 0.14)], 0.002, 0.0012, 0xf0ece4, 28, 0, 3, 4));
+      parts.push(...finP({ r0: [0.55, -0.15, 0.17], r1: [0.45, -0.15, 0.18], tip: [0.42, -0.32, 0.3], cL: [0.55, -0.28, 0.25], cT: [0.4, -0.25, 0.24], th: 0.04 }, 0x5a554f));
+      parts.push(...finP({ r0: [-0.74, 0.0, 0.03], r1: [-0.8, 0.0, 0.02], tip: [-1.2, 0.0, 0.17], cL: [-1.0, 0.06, 0.1], cT: [-1.18, -0.04, 0.06], th: 0.03, normal: [0, 0.3, 1] }, 0x5a554f));
+      return parts;
+    },
+    mola() { // cá mặt trăng: thân dẹt cao, không có cuống đuôi, chỉ có vây lái (clavus)
+      const parts = [L(0.75, -0.55,
+        [[0, .1], [.15, .38], [.4, .5], [.7, .48], [.9, .42], [1, .38]],
+        [[0, .1], [.15, .36], [.4, .48], [.7, .46], [.9, .4], [1, .36]],
+        [[0, .06], [.15, .1], [.4, .12], [.7, .1], [.9, .07], [1, .05]], null,
+        (b, sa, ca, P) => mixC(hexArr(0xc9d1d6), hexArr(0x5f6f7a), sstep(-0.6, 0.6, sa)), { capEnd: false })];
+      parts.push(fin({ r0: [-0.15, 0.45, 0], r1: [-0.42, 0.38, 0], tip: [-0.45, 1.05, 0], cL: [-0.2, 0.9, 0], cT: [-0.42, 0.7, 0], th: 0.06, normal: [0, 0, 1] }, 0x5f6f7a));
+      parts.push(fin({ r0: [-0.15, -0.42, 0], r1: [-0.42, -0.36, 0], tip: [-0.45, -1.0, 0], cL: [-0.2, -0.85, 0], cT: [-0.42, -0.68, 0], th: 0.06, normal: [0, 0, 1] }, 0x8a98a1));
+      parts.push(gridMesh(30, 4, (u, v, o) => { const y = mix(-0.4, 0.42, u); o.p.set(-0.55 - v * (0.12 + 0.05 * Math.sin(u * TAU * 4)), y * (1 - v * 0.15), (v - 0.5) * 0.02 * 0 + 0); o.c = hexArr(0x7d8b95); }));
+      parts.push(gridMesh(30, 4, (u, v, o) => { const y = mix(0.42, -0.4, u); o.p.set(-0.55 - v * (0.12 + 0.05 * Math.sin(u * TAU * 4)), y * (1 - v * 0.15), 0.003); o.c = hexArr(0x7d8b95); }));
+      parts.push(ellip(0.035, 0.035, 0.02, 0.5, 0.1, 0.075, 0x111111), ellip(0.035, 0.035, 0.02, 0.5, 0.1, -0.075, 0x111111));
+      parts.push(...finP({ r0: [0.3, 0.02, 0.1], r1: [0.24, 0.0, 0.1], tip: [0.12, 0.05, 0.16], cL: [0.25, 0.08, 0.14], cT: [0.16, 0.0, 0.13], th: 0.015 }, 0x8a98a1));
+      return parts;
+    }
+  };
+  const gameMeshes = {};
+  const gameMat = simpleMat({ side: THREE.DoubleSide, maxFog: 0.6 });
+  function gameMesh(id) {
+    if (!gameMeshes[id]) {
+      const m = new THREE.Mesh(mergeGeos(BUILD[id]()), gameMat);
+      m.visible = false;
+      gameGroup.add(m);
+      gameMeshes[id] = m;
+    }
+    return gameMeshes[id];
+  }
+
+  // ============================================================ 10. NỘI DUNG: CHẾ ĐỘ, BẢNG SO SÁNH, BỘ PHẬN, TRÒ CHƠI
+  const two = (a, ah, b, bh) => `<div class="two"><div class="sp sh"><div class="h">${ah}</div>${a}</div><div class="sp dp"><div class="h">${bh}</div>${b}</div></div>`;
+  const MODES = [
+    { id: 'swim', name: 'Bơi', c: '#38bdf8', status: 'Đang bơi',
+      title: 'Đuôi dọc quẫy ngang, đuôi ngang quẫy dọc',
+      body: `<p>Hai con bơi cạnh nhau, cùng tỉ lệ (thước vàng dài <b>1 m</b>). Hãy nhìn <b>hướng quẫy đuôi</b>.</p>` +
+        two('Vây đuôi <b>dựng đứng</b>, thân uốn <b>sang trái, sang phải</b> như con rắn. Thùy đuôi trên dài hơn thùy dưới.', 'Cá mập · cá',
+          'Thùy đuôi <b>nằm ngang</b>, cả thân nhấp <b>lên, xuống</b>. Cột sống thú vốn uốn theo chiều này, giống lưng con chó khi phi nước đại.', 'Cá heo · thú') +
+        `<p class="note">Cá mập vây đen dài ~1,5 m; cá heo mũi chai ~2,5 m.</p>`,
+      extra: `<div class="row-btns"><button class="tbtn" data-act="back" type="button"><span class="dot"></span>Nhìn từ sau <kbd>B</kbd></button><button class="tbtn" data-act="slow" type="button"><span class="dot"></span>Quay chậm ×0,25 <kbd>S</kbd></button></div>` },
+    { id: 'xray', name: 'X-quang', c: '#5eead4', status: 'Soi bộ xương',
+      title: 'Bộ xương: sụn hay xương cứng?',
+      body: two('Cả bộ xương cá mập là <b>sụn</b>, nhẹ và dẻo như sụn vành tai người. Cột sống <b>uốn cong lên thùy đuôi trên</b>. Vây ngực được đỡ bằng các <b>tia sụn</b>.', 'Sụn',
+          'Cá heo có <b>xương cứng</b> như chúng ta. Trong vây ngực có <b>xương cánh tay, cẳng tay, cổ tay và 5 ngón</b>; hai ngón giữa có rất nhiều đốt. Gần đuôi còn <b>2 mẩu xương chậu</b> tí hon, dấu vết chân sau của tổ tiên.', 'Xương cứng') +
+        `<p class="note">Vây lưng và thùy đuôi cá heo <b>không có xương</b>, chỉ có mô liên kết rất dai.</p>` },
+    { id: 'resp', name: 'Hô hấp', c: '#f472b6', status: 'Mang và phổi',
+      title: 'Thở bằng mang hay bằng phổi?',
+      body: two('Nước vào miệng, chảy qua <b>5 đôi mang</b> rồi ra khe mang. Mang lấy <b>khí O₂ hòa tan trong nước</b>. Cá mập vây đen phải <b>bơi liên tục</b> để nước chảy qua mang; cá mập y tá thì nằm yên được vì biết bơm nước bằng miệng.', 'Mang',
+          'Cá heo <b>nín thở</b> khi lặn. Nó nổi lên, mở <b>lỗ thở</b> trên đỉnh đầu, thở ra thật mạnh (tia phun) rồi hít đầy <b>phổi</b>. Lỗ thở chính là lỗ mũi đã dời lên đỉnh đầu.', 'Phổi') +
+        `<p class="note">Mô hình rút nhịp thở còn 14 giây. Ngoài tự nhiên, cá heo thường thở vài lần mỗi phút và nín thở được vài phút khi lặn. Tim cá có 2 ngăn, tim thú có 4 ngăn.</p>` },
+    { id: 'thermal', name: 'Camera nhiệt', c: '#fb923c', status: 'Nhìn bề mặt',
+      title: 'Camera nhiệt: biến nhiệt và hằng nhiệt',
+      body: `<p>Nước rạn san hô ≈ <b>28 °C</b>. Màu càng sáng là càng ấm.</p>` +
+        two('Cá mập gần như <b>cùng màu với nước</b>: thân nhiệt đi theo nhiệt độ nước. Máu qua mang lấy O₂ cũng bị nước làm nguội luôn.', 'Biến nhiệt',
+          'Lõi cơ thể cá heo luôn ≈ <b>36–37 °C</b>. Lớp <b>mỡ dày</b> dưới da giữ nhiệt nên mặt da chỉ hơi ấm hơn nước. Mắt, lỗ thở và các vây ấm hơn; vây là “cửa sổ” để thải bớt nhiệt khi cần.', 'Hằng nhiệt') +
+        `<p class="note">Ngoại lệ: cá mập trắng, cá mập mako (họ Lamnidae) giữ được cơ bơi ấm hơn nước.</p>`,
+      extra: `<div class="row-btns"><button class="tbtn" data-act="cut" type="button"><span class="dot"></span>Cắt ngang thân <kbd>C</kbd></button></div>` },
+    { id: 'skin', name: 'Da', c: '#a3e635', status: 'Cận cảnh da',
+      title: 'Da: giấy nhám và cao su',
+      body: `<p>Khung bên cạnh: một ngón tay vuốt lên da (phóng to).</p>` +
+        two('Da cá mập phủ kín <b>răng da</b> (vảy tấm) li ti, cùng chất với răng. Vảy chĩa về phía đuôi: vuốt <b>từ đầu xuống đuôi thấy mượt</b>, vuốt <b>ngược thấy nhám</b> như giấy nhám.', 'Răng da',
+          'Da cá heo <b>trơn, không vảy</b>; bên dưới là lớp <b>mỡ dày</b> giữ ấm. Lớp da ngoài bong và thay mới sau vài giờ. Cá heo con mới sinh có vài sợi <b>ria</b> trên mõm, rụng sau ít lâu: dấu vết lông của thú.', 'Da trơn + mỡ'),
+      extra: `<div class="row-btns"><button class="tbtn" data-act="strokeF" type="button"><span class="dot"></span>Vuốt xuôi (đầu → đuôi)</button><button class="tbtn" data-act="strokeB" type="button"><span class="dot"></span>Vuốt ngược (đuôi → đầu)</button></div><div class="live" id="feelLive"></div>` },
+    { id: 'senses', name: 'Giác quan · răng', c: '#facc15', status: 'Săn mồi',
+      title: 'Giác quan, răng và sinh sản',
+      body: two('<b>Đường bên</b> dọc thân cảm nhận rung động của nước. Các lỗ <b>bóng Lorenzini</b> quanh mõm bắt được dòng điện rất yếu từ cơ và tim con mồi, kể cả con cá bơn vùi dưới cát.', 'Cảm nhận điện',
+          'Cá heo phát tiếng click; khối mỡ <b>dưa</b> trên trán hội tụ âm thành chùm. Tiếng dội từ đàn cá đi qua <b>mỡ hàm dưới</b> vào tai trong, nên cá heo “nhìn” bằng âm thanh cả trong nước đục.', 'Định vị tiếng vang') +
+        two('<b>Nhiều hàng răng</b> xếp như băng chuyền: răng trước mòn, rụng; răng sau dựng lên thay. Cả đời thay hàng nghìn chiếc.', 'Răng',
+          'Chỉ <b>1 hàng răng nón</b>, khoảng 23–29 chiếc mỗi bên hàm, để ngoạm giữ con mồi rồi nuốt chửng. Răng <b>không thay</b>.', 'Răng') +
+        two('<b>Đẻ con</b>, phôi được nuôi qua nhau thai. Mang thai <b>8–16 tháng</b> tùy vùng, mỗi lứa <b>2–5 con</b> dài 40–50 cm. Con sinh ra tự lập ngay, <b>không được chăm</b>.', 'Sinh sản',
+          'Mang thai khoảng <b>12 tháng</b>, thường 1 con. Con <b>bú sữa mẹ</b> và theo mẹ <b>3–5 năm</b> để học săn mồi.', 'Sinh sản') },
+    { id: 'game', name: 'Cá hay Thú?', c: '#22c55e', status: 'Trò chơi',
+      title: 'Trò chơi: Cá hay Thú?',
+      body: `<p>Nhìn sinh vật trên màn hình rồi chọn <b>Cá</b> (phím A) hoặc <b>Thú</b> (phím D). Mỗi câu trả lời mở ra <b>3 manh mối</b>: thở bằng gì, có lông và sữa không, đuôi quẫy kiểu gì.</p><div id="gameInfo"></div>` }
+  ];
+  const MODE_IDX = {}; MODES.forEach((m, i) => { MODE_IDX[m.id] = i; });
+
+  const CMP_ROWS = [
+    { k: 'Nhóm', sh: 'Cá (lớp Cá sụn)', dp: 'Thú (bộ Cá voi)', modes: ['game'] },
+    { k: 'Đuôi', sh: 'Dọc, quẫy ngang', dp: 'Ngang, quẫy lên xuống', modes: ['swim'] },
+    { k: 'Bộ xương', sh: 'Sụn', dp: 'Xương cứng, có 5 ngón trong vây', modes: ['xray'] },
+    { k: 'Hô hấp', sh: 'Mang, O₂ hòa tan trong nước · tim 2 ngăn', dp: 'Phổi, thở không khí qua lỗ thở · tim 4 ngăn', modes: ['resp'] },
+    { k: 'Thân nhiệt', sh: 'Biến nhiệt, ≈ nhiệt độ nước', dp: 'Hằng nhiệt ≈ 36–37 °C', modes: ['thermal'] },
+    { k: 'Da', sh: 'Răng da, nhám như giấy nhám', dp: 'Trơn, không vảy, mỡ dày bên dưới', modes: ['skin'] },
+    { k: 'Giác quan', sh: 'Đường bên, cảm nhận điện', dp: 'Định vị bằng tiếng vang', modes: ['senses'] },
+    { k: 'Răng', sh: 'Nhiều hàng, thay liên tục', dp: '1 hàng, không thay', modes: ['senses'] },
+    { k: 'Sinh sản', sh: 'Đẻ con, không chăm con', dp: 'Đẻ con, nuôi bằng sữa 3–5 năm', modes: ['senses'] }
+  ];
+  const cmpBody = $('cmpTable').querySelector('tbody');
+  cmpBody.innerHTML = CMP_ROWS.map(r => `<tr><td>${r.k}</td><td>${r.sh}</td><td>${r.dp}</td></tr>`).join('');
+  const cmpTrs = [...cmpBody.querySelectorAll('tr')];
+
+  const PARTS = {
+    shTail: ['Cá mập · đuôi', 'Đuôi dọc, quẫy ngang', 'Vây đuôi cá mập dựng đứng; thân uốn sang hai bên đẩy nước ra sau. Thùy trên dài hơn vì cột sống chạy vào trong nó (đuôi dị vĩ).'],
+    dpTail: ['Cá heo · đuôi', 'Đuôi ngang, quẫy lên xuống', 'Hai thùy đuôi cá heo nằm ngang. Cơ lưng và cơ bụng khỏe kéo cả nửa sau thân nhấp lên xuống. Đây là kiểu uốn cột sống của thú bốn chân.'],
+    shFin: ['Cá mập · vây lưng', 'Vây chóp đen', 'Chóp vây lưng thứ nhất và chóp các vây khác đen rõ, có viền trắng ngay dưới chóp vây lưng. Đây là dấu hiệu nhận ra cá mập vây đen ở rạn san hô Việt Nam.'],
+    ruler: ['Tỉ lệ', 'Thước 1 m', 'Thước gồm 10 đoạn 10 cm. Hai con được dựng cùng tỉ lệ: cá mập vây đen ~1,5 m, cá heo mũi chai Ấn Độ – Thái Bình Dương ~2,5 m.'],
+    shSkull: ['Cá mập · X-quang', 'Hộp sọ sụn', 'Hộp sọ cá mập là một khối sụn, có lớp muối khoáng mỏng bọc ngoài cho cứng hơn nhưng không phải xương thật. Hàm không dính chặt vào sọ nên có thể đẩy ra trước khi cắn.'],
+    shSpine: ['Cá mập · X-quang', 'Cột sống uốn lên đuôi', 'Cột sống sụn chạy tới cuối thân rồi uốn cong lên, đi vào thùy đuôi trên. Vì vậy thùy trên dài và khỏe hơn thùy dưới.'],
+    shRays: ['Cá mập · X-quang', 'Tia sụn vây ngực', 'Vây ngực cá mập được đỡ bằng nhiều tia sụn nhỏ xếp như nan quạt. Không có xương cánh tay hay ngón tay.'],
+    dpHand: ['Cá heo · X-quang', '5 ngón tay trong vây', 'Bên trong vây ngực là xương cánh tay, xương quay, xương trụ, xương cổ tay và 5 ngón, giống bàn tay người. Ngón II và III có rất nhiều đốt nên vây dài ra.'],
+    dpPelvis: ['Cá heo · X-quang', 'Xương chậu tiêu biến', 'Hai mẩu xương nhỏ nằm lơ lửng trong cơ, không nối với cột sống. Đó là phần còn lại của hông và chân sau của tổ tiên sống trên cạn.'],
+    dpDorsal: ['Cá heo · X-quang', 'Vây lưng không có xương', 'Vây lưng và hai thùy đuôi cá heo chỉ gồm mô liên kết sợi rất dai, không có xương bên trong. Chúng mọc mới trong quá trình tiến hóa, không phải chi biến đổi.'],
+    dpRibs: ['Cá heo · X-quang', 'Xương sườn', 'Lồng ngực cá heo có nhiều đôi xương sườn bảo vệ phổi và tim. Lồng ngực có thể ép xẹp lại khi lặn sâu.'],
+    shGills: ['Cá mập · hô hấp', '5 khe mang', 'Mỗi bên đầu có 5 khe mang. Nước đi vào miệng, chảy qua các lá mang đỏ đầy mạch máu, rồi ra ngoài qua khe. Máu lấy O₂ hòa tan trong nước.'],
+    shHeart: ['Cá mập · hô hấp', 'Tim 2 ngăn', 'Tim cá có 1 tâm nhĩ và 1 tâm thất. Máu đi một vòng: tim → mang → cơ thể → về tim.'],
+    shLiver: ['Cá mập · nội tạng', 'Gan lớn chứa dầu', 'Cá mập không có bóng bơi. Lá gan to đầy dầu nhẹ hơn nước giúp nó bớt chìm.'],
+    dpBlow: ['Cá heo · hô hấp', 'Lỗ thở', 'Lỗ thở là lỗ mũi nằm trên đỉnh đầu, có nắp cơ đóng kín khi lặn. Cá heo không thở bằng miệng.'],
+    dpLung: ['Cá heo · hô hấp', 'Phổi', 'Hai lá phổi lớn chứa không khí. Mỗi lần thở, cá heo trao đổi gần hết khí trong phổi rất nhanh.'],
+    dpHeart: ['Cá heo · hô hấp', 'Tim 4 ngăn', 'Tim thú có 2 tâm nhĩ và 2 tâm thất. Máu đi hai vòng: một vòng lên phổi lấy O₂, một vòng đi nuôi cơ thể.'],
+    shTemp: ['Cá mập · nhiệt', '≈ 28 °C, như nước', 'Cá mập vây đen là động vật biến nhiệt. Thân nó gần như cùng nhiệt độ với nước rạn xung quanh nên trên camera nhiệt nó gần như “tan” vào nền.'],
+    dpEye: ['Cá heo · nhiệt', 'Mắt và lỗ thở ấm', 'Quanh mắt và lỗ thở lớp mỡ mỏng hơn nên nhiệt từ trong thân lộ ra nhiều hơn.'],
+    dpFinH: ['Cá heo · nhiệt', 'Vây: cửa sổ nhiệt', 'Vây lưng, vây ngực và đuôi không có mỡ dày. Cá heo điều chỉnh lượng máu tới đây: nhiều máu để thải nhiệt khi nóng, ít máu để giữ nhiệt khi lạnh.'],
+    dpCore: ['Cá heo · nhiệt', 'Lõi 36–37 °C', 'Mặt cắt cho thấy cơ và nội tạng luôn ≈ 36–37 °C, ấm hơn nước gần 9 °C.'],
+    dpBlub: ['Cá heo · nhiệt', 'Lớp mỡ cách nhiệt', 'Nhiệt giảm dần qua lớp mỡ dưới da, như một chiếc áo khoác dày.'],
+    shCutH: ['Cá mập · nhiệt', 'Bên trong cũng ≈ nước', 'Mặt cắt cá mập gần như đồng màu: cơ chỉ hơi ấm hơn nước một chút do hoạt động.'],
+    shLat: ['Cá mập · giác quan', 'Đường bên', 'Một dãy lỗ nhỏ dọc thân dẫn vào ống chứa tế bào cảm giác. Nó cảm nhận rung động và dòng nước do con mồi quẫy đạp.'],
+    shAmp: ['Cá mập · giác quan', 'Bóng Lorenzini', 'Hàng trăm lỗ nhỏ chứa thạch dẫn điện quanh mõm. Chúng phát hiện điện trường rất yếu do cơ và tim con mồi tạo ra.'],
+    prey: ['Con mồi', 'Cá bơn vùi cát', 'Cá bơn nằm vùi dưới cát nên mắt không thấy được, nhưng tim và cơ của nó vẫn tạo ra điện trường yếu, và cá mập bắt được tín hiệu đó.'],
+    dpMelon: ['Cá heo · giác quan', 'Dưa (melon)', 'Khối mỡ đặc biệt trên trán hội tụ tiếng click thành chùm âm hướng ra phía trước, giống thấu kính hội tụ ánh sáng.'],
+    dpJaw: ['Cá heo · giác quan', 'Mỡ hàm dưới → tai', 'Hàm dưới cá heo rỗng, chứa đầy mỡ. Tiếng dội truyền qua lớp mỡ này tới tai trong.'],
+    school: ['Con mồi', 'Đàn cá nhỏ', 'Từ khoảng thời gian tiếng dội quay về, cá heo biết đàn cá ở xa hay gần, lớn hay nhỏ, đang bơi về đâu.'],
+    skDent: ['Cận cảnh · cá mập', 'Răng da (vảy tấm)', 'Mỗi vảy là một chiếc “răng” nhỏ có men và ngà răng, chóp hướng về đuôi. Chúng còn làm giảm xoáy nước, giúp bơi êm hơn.'],
+    skDir: ['Cận cảnh · cá mập', 'Chiều vảy', 'Vảy chĩa về phía đuôi. Vuốt theo chiều đó thấy mượt; vuốt ngược thì vướng các chóp vảy, thấy nhám.'],
+    skEpi: ['Cận cảnh · cá heo', 'Biểu bì trơn', 'Lớp da ngoài mềm, trơn, không vảy, không lông. Nó bong và thay mới liên tục, chỉ sau vài giờ.'],
+    skBlub: ['Cận cảnh · cá heo', 'Lớp mỡ (blubber)', 'Lớp mỡ dày dưới da giữ ấm, dự trữ năng lượng và giúp thân thon trơn. Rái cá biển thì giữ ấm bằng bộ lông.'],
+    skMus: ['Cận cảnh · cá heo', 'Cơ', 'Dưới lớp mỡ là cơ đỏ sẫm, chứa nhiều sắc tố giữ O₂ để nín thở lâu.'],
+    thSh: ['Răng cá mập', 'Băng chuyền răng', 'Răng mọc thành nhiều hàng. Hàng trước dùng để cắn; khi mòn hoặc gãy thì rụng, hàng sau dựng lên thay. Mô hình tua nhanh quá trình này.'],
+    thDp: ['Răng cá heo', '1 hàng răng nón', 'Răng nón đều nhau, dùng để giữ con cá trơn chứ không nhai. Cá heo chỉ có một bộ răng suốt đời.']
+  };
+
+  const GAME = [
+    { id: 'ray', name: 'Cá đuối gai độc chấm xanh', sci: 'Taeniura lymma', ans: 'fish', size: 'Dài tới khoảng 70 cm (cả đuôi)',
+      clues: [['Thở', 'Bằng <b>mang</b>, khe mang nằm ở mặt bụng.'], ['Lông, sữa', 'Không lông, con không bú sữa. Bộ xương sụn, họ hàng gần của cá mập.'], ['Đuôi', '<b>Ngoại lệ:</b> không bơi bằng đuôi mà vỗ <b>vây ngực rộng</b> như cánh. Đuôi có gai độc.']] },
+    { id: 'humpback', name: 'Cá voi lưng gù', sci: 'Megaptera novaeangliae', ans: 'mammal', size: 'Dài 14–16 m',
+      clues: [['Thở', 'Bằng <b>phổi</b>, qua <b>2 lỗ thở</b> trên đỉnh đầu.'], ['Lông, sữa', 'Có vài sợi <b>lông</b> mọc trong các u sần trên đầu. Con <b>bú sữa</b> mẹ.'], ['Đuôi', 'Đuôi <b>nằm ngang</b>, quẫy lên xuống.']] },
+    { id: 'seahorse', name: 'Cá ngựa đen', sci: 'Hippocampus kuda', ans: 'fish', size: 'Cao khoảng 15–17 cm',
+      clues: [['Thở', 'Bằng <b>mang</b>.'], ['Lông, sữa', 'Không lông, không sữa. Đặc biệt: <b>cá bố</b> mang trứng trong túi ấp tới khi nở.'], ['Đuôi', '<b>Ngoại lệ:</b> đuôi cuộn để bám rong; cá ngựa bơi bằng <b>vây lưng</b> rung rất nhanh.']] },
+    { id: 'dugong', name: 'Bò biển (dugong)', sci: 'Dugong dugon', ans: 'mammal', size: 'Dài 2,5–3 m · Việt Nam còn rất ít ở Côn Đảo, Phú Quốc',
+      clues: [['Thở', 'Bằng <b>phổi</b>; lỗ mũi nằm trên đỉnh mõm, có van đóng khi lặn.'], ['Lông, sữa', 'Có <b>lông cứng</b> trên mõm. Con <b>bú sữa</b> mẹ.'], ['Đuôi', 'Đuôi <b>nằm ngang</b>, quẫy lên xuống như cá heo.']] },
+    { id: 'whaleshark', name: 'Cá mập voi', sci: 'Rhincodon typus', ans: 'fish', size: 'Loài cá lớn nhất thế giới, dài tới khoảng 18 m',
+      clues: [['Thở', 'Bằng <b>mang</b>, có 5 đôi khe mang rất lớn.'], ['Lông, sữa', 'Không lông, không sữa. To như cá voi nhưng vẫn là <b>cá</b>.'], ['Đuôi', 'Đuôi <b>dựng đứng</b>, quẫy sang ngang.']] },
+    { id: 'seal', name: 'Hải cẩu thường', sci: 'Phoca vitulina', ans: 'mammal', size: 'Dài 1,5–1,9 m',
+      clues: [['Thở', 'Bằng <b>phổi</b>; lỗ mũi đóng kín khi lặn.'], ['Lông, sữa', 'Có <b>bộ lông</b> ngắn. Con <b>bú sữa</b> mẹ rất béo.'], ['Đuôi', '<b>Ngoại lệ:</b> hai <b>chân chèo sau</b> áp vào nhau, quẫy <b>sang ngang</b> giống cá. Đuôi thật rất ngắn.']] },
+    { id: 'mola', name: 'Cá mặt trăng', sci: 'Mola mola', ans: 'fish', size: 'Dài khoảng 1,8 m, có con hơn 3 m',
+      clues: [['Thở', 'Bằng <b>mang</b>.'], ['Lông, sữa', 'Không lông, không sữa.'], ['Đuôi', '<b>Ngoại lệ:</b> không có đuôi thật; phần đuôi tiêu biến thành <b>vây lái</b>. Cá bơi bằng vây lưng và vây hậu môn rất cao.']] }
+  ];
+  const game = { i: 0, score: 0, answered: false, done: false };
+
+  // ============================================================ 11. CAMERA QUỸ ĐẠO (khung chính + khung cận), CHIA KHUNG
+  const CAMS = {
+    swim: { th: 0.3, ph: 1.27, r: 5.0, target: [0, 0.1, 0] },
+    xray: { th: 0.22, ph: 1.3, r: 4.6, target: [0, 0.1, 0] },
+    resp: { th: 0.25, ph: 1.45, r: 6.8, target: [0.2, 0.75, 0] },
+    thermal: { th: 0.3, ph: 1.3, r: 5.0, target: [0, 0.1, 0] },
+    cut: { th: 0.95, ph: 1.32, r: 5.0, target: [0.3, 0.2, 0] },
+    skin: { th: 0.3, ph: 1.27, r: 4.8, target: [0, 0.1, 0] },
+    senses: { th: 0.32, ph: 1.34, r: 6.2, target: [0.75, -0.15, 0] },
+    game: { th: 0.4, ph: 1.3, r: 4.4, target: [0, 0.2, 0] },
+    back: { th: -Math.PI / 2, ph: 1.5, r: 4.6, target: [0, 0.1, 0] }
+  };
+  const CAMS_C = { skin: { th: 0.35, ph: 1.2, r: 3.2, target: [0, 0, 0] }, senses: { th: 0.3, ph: 1.25, r: 3.0, target: [0, -0.05, 0] } };
+  const orbit = d => ({ th: d.th, ph: d.ph, r: d.r, tTh: d.th, tPh: d.ph, tR: d.r, target: V3(...d.target), tTarget: V3(...d.target), fitK: 1 });
+  const camM = orbit(CAMS.swim), camCl = orbit(CAMS_C.skin);
+  const hasClose = () => state.mode === 'skin' || state.mode === 'senses';
+  function camPreset() {
+    if (state.mode === 'game') return CAMS.game;
+    if (state.mode === 'thermal' && state.cut) return CAMS.cut;
+    if (state.back && state.mode !== 'resp') return CAMS.back;
+    return CAMS[state.mode];
+  }
+  function setOrbit(c, d) { c.tTh = d.th; c.tPh = d.ph; c.tR = d.r; c.tTarget.set(...d.target); }
+  function resetCameras() {
+    setOrbit(camM, camPreset());
+    if (hasClose()) setOrbit(camCl, CAMS_C[state.mode]);
+    state.activePin = -1;
+    pins.forEach(p => p.el.classList.remove('active'));
+  }
+  let camOffY = 0;           // nhích camera chính theo cá heo khi nó nổi lên thở (không đụng tới điểm nhìn của người dùng)
+  const _look = V3(0, 0, 0);
+  function applyCameras(dt, rects) {
+    const k = 1 - Math.pow(0.0008, dt);
+    [[camM, cam, rects.main, 1.3, 2.4], [camCl, camC, rects.close, 0.9, 2.0]].forEach(([c, co, rc, a0, kmax]) => {
+      if (!rc) return;
+      c.th += (c.tTh - c.th) * k; c.ph += (c.tPh - c.ph) * k; c.r += (c.tR - c.r) * k;
+      c.target.lerp(c.tTarget, k);
+      const asp = rc.w / Math.max(1, rc.h);
+      const fit = Math.pow(clamp(a0 / asp, 1, kmax), 0.9);
+      c.fitK += (fit - c.fitK) * k;
+      const r = c.r * c.fitK, tg = _look.copy(c.target);
+      if (c === camM) tg.y += camOffY;
+      co.position.set(tg.x + r * Math.sin(c.ph) * Math.sin(c.th), tg.y + r * Math.cos(c.ph), tg.z + r * Math.sin(c.ph) * Math.cos(c.th));
+      co.lookAt(tg);
+      co.aspect = asp; co.updateProjectionMatrix();
+    });
+  }
+  // Khung: rất rộng (≥ 2,1:1) → chính 60% trái / cận 40% phải; còn lại → chính trên / cận dưới (khối da, hàm răng nằm ngang nên cần khung dẹt)
+  const SPLIT = 0.6;
+  let splitVertical = true;
+  function paneRects(w, h) {
+    if (!hasClose()) return { main: { x: 0, y: 0, w, h }, close: null };
+    splitVertical = w / Math.max(1, h) >= 2.1;
+    if (splitVertical) { const s = Math.round(w * SPLIT); return { main: { x: 0, y: 0, w: s, h }, close: { x: s, y: 0, w: w - s, h } }; }
+    const s = Math.round(h * 0.56);
+    return { main: { x: 0, y: 0, w, h: s }, close: { x: 0, y: s, w, h: h - s } };
+  }
+  const divEl = $('splitDivider'), closeTagEl = $('closeTag');
+  function layoutDivider() {
+    const on = hasClose();
+    divEl.classList.toggle('hide', !on);
+    closeTagEl.classList.toggle('hide', !on);
+    if (!on) return;
+    const r = paneRects(stageW, stageH);
+    if (splitVertical) {
+      Object.assign(divEl.style, { left: r.close.x + 'px', top: '0', bottom: '0', right: 'auto', width: '2px', height: 'auto' });
+      Object.assign(closeTagEl.style, { left: (r.close.x + 10) + 'px', top: '10px', right: 'auto' });
+    } else {
+      Object.assign(divEl.style, { left: '0', right: '0', top: r.close.y + 'px', bottom: 'auto', width: 'auto', height: '2px' });
+      Object.assign(closeTagEl.style, { left: '10px', top: (r.close.y + 8) + 'px', right: 'auto' });
+    }
+  }
+
+  // ============================================================ 12. NHÃN 3D (nhấp để phóng tới, nhấp lần nữa để quay lại)
+  const pins = [];
+  function selectPart(id) {
+    const p = PARTS[id];
+    if (!p) return;
+    $('inspKick').textContent = p[0]; $('inspTitle').textContent = p[1]; $('inspDesc').innerHTML = p[2];
+  }
+  function focusPinPoint(idx) {
+    const p = pins[idx];
+    if (!p) return;
+    selectPart(p.partId);
+    if (state.activePin === idx) { resetCameras(); return; }
+    state.activePin = idx;
+    pins.forEach((it, i) => it.el.classList.toggle('active', i === idx));
+    const c = p.pane === 'main' ? camM : camCl, pos = p.getPos();
+    c.tTarget.set(pos[0], pos[1], pos[2]);
+    c.tR = p.zoomR || (p.pane === 'main' ? 2.6 : 1.7);
+  }
+  function addPin(pane, partId, html, color, getPos, opt = {}) {
+    const idx = pins.length, el = document.createElement('div');
+    el.className = 'pin hide';
+    el.innerHTML = `<div class="pin-badge" style="--c:${color}"><i></i><span>${html}</span><b class="zm">⊕</b></div>`;
+    el.addEventListener('click', e => { e.stopPropagation(); focusPinPoint(idx); });
+    pinsEl.appendChild(el);
+    const p = Object.assign({ el, pane, partId, getPos, ax: -0.5, ay: -1.25, modes: [], show: () => true }, opt);
+    pins.push(p);
+    return p;
+  }
+  const _pv = V3(0, 0, 0);
+  const onA = (A, x, y, z) => () => { toWorld(A, x, y, z, _pv); return [_pv.x, _pv.y, _pv.z]; };
+  // neo tĩnh: bỏ qua độ lệch quẫy, dùng cho nhãn gần đuôi để chữ không lắc theo nhịp bơi
+  const onS = (A, x, y, z) => () => { _pv.set(x, y, z).applyMatrix4(A.g.matrixWorld); return [_pv.x, _pv.y, _pv.z]; };
+  const fixed = (x, y, z) => () => [x, y, z];
+  const notCut = () => !state.cut, isCut = () => state.cut;
+  const pecTip = finPoint(SH_FINS.pec, 0.7, 0.4), flipP = finPoint(DP_FINS.flip, 0.62, 0.48);
+  const pelvB = bAtX(DLP, -0.28);
+  // khung chính
+  addPin('main', 'shTail', 'Đuôi dọc · quẫy ngang', '#fbbf24', onS(SH, -0.64, 0.17, 0), { modes: ['swim'], ax: -0.92 });
+  addPin('main', 'dpTail', 'Đuôi ngang · quẫy lên xuống', '#38bdf8', onS(DP, -1.17, 0, 0.24), { modes: ['swim'] });
+  addPin('main', 'shFin', 'Vây chóp đen', '#e2e8f0', onA(SH, 0.18, shTopY(0.4) + 0.14, 0), { modes: ['swim'] });
+  addPin('main', 'ruler', 'Thước 1 m', '#facc15', fixed(0.5, -1.0, 0.45), { modes: ['swim', 'xray'], ax: 0.12, ay: -0.5 });
+  addPin('main', 'shSkull', 'Hộp sọ sụn', '#5eead4', onA(SH, 0.66, 0.045, 0), { modes: ['xray'] });
+  addPin('main', 'shSpine', 'Cột sống uốn lên đuôi', '#5eead4', onS(SH, -0.6, 0.14, 0), { modes: ['xray'] });
+  addPin('main', 'shRays', 'Tia sụn vây ngực', '#5eead4', onA(SH, pecTip.x, pecTip.y, pecTip.z), { modes: ['xray'], ay: 0.3 });
+  addPin('main', 'dpHand', '5 ngón trong vây', '#fde68a', onA(DP, flipP.x, flipP.y, flipP.z), { modes: ['xray'], ay: 0.3 });
+  addPin('main', 'dpPelvis', 'Xương chậu tiêu biến', '#fde68a', onA(DP, -0.28, DLP.cy(pelvB) - DLP.rBot(pelvB) * 0.55, 0.036), { modes: ['xray'], ax: -0.9, ay: 0.3 });
+  addPin('main', 'dpDorsal', 'Vây lưng: không xương', '#fde68a', onA(DP, -0.12, 0.4, 0), { modes: ['xray'] });
+  addPin('main', 'dpRibs', 'Xương sườn', '#fde68a', onA(DP, 0.45, 0.0, 0.17), { modes: ['xray'] });
+  addPin('main', 'shGills', '5 khe mang', '#f472b6', onA(SH, 0.52, 0.0, 0.11), { modes: ['resp'] });
+  addPin('main', 'shHeart', 'Tim 2 ngăn', '#ef4444', onA(SH, 0.47, -0.075, 0), { modes: ['resp'], ax: 0.02, ay: 0.3 });
+  addPin('main', 'shLiver', 'Gan lớn chứa dầu', '#f59e0b', onA(SH, 0.2, -0.03, 0.06), { modes: ['resp'], ax: -1.02, ay: 0.3 });
+  addPin('main', 'dpBlow', 'Lỗ thở', '#7dd3fc', onA(DP, DP_BLOW.x, DP_BLOW.y, 0), { modes: ['resp'], ax: 0.05 });
+  addPin('main', 'dpLung', 'Phổi', '#f9a8d4', onA(DP, 0.4, 0.07, 0.12), { modes: ['resp'] });
+  addPin('main', 'dpHeart', 'Tim 4 ngăn', '#ef4444', onA(DP, 0.63, -0.08, 0), { modes: ['resp'], ay: 0.3 });
+  addPin('main', 'shTemp', '≈ 28 °C như nước', '#c4b5fd', onA(SH, 0.15, 0.12, 0), { modes: ['thermal'], show: notCut });
+  addPin('main', 'dpEye', 'Mắt, lỗ thở ấm', '#fdba74', onA(DP, DP_EYE.x, DP_EYE.y, DP_EYE.z), { modes: ['thermal'], show: notCut, ay: 0.3 });
+  addPin('main', 'dpFinH', 'Vây: cửa sổ nhiệt', '#fdba74', onA(DP, -0.12, 0.4, 0), { modes: ['thermal'], show: notCut });
+  addPin('main', 'dpCore', 'Lõi 36–37 °C', '#fef3c7', onA(DP, dpX(DP_CUT_B) - 0.002, 0, 0), { modes: ['thermal'], show: isCut });
+  addPin('main', 'dpBlub', 'Lớp mỡ', '#fde68a', onA(DP, dpX(DP_CUT_B) - 0.002, -DLP.rBot(DP_CUT_B) * 0.9, 0), { modes: ['thermal'], show: isCut, ay: 0.3 });
+  addPin('main', 'shCutH', 'Bên trong ≈ nước', '#c4b5fd', onA(SH, shX(SH_CUT_B) - 0.002, 0, 0), { modes: ['thermal'], show: isCut, ay: 0.3 });
+  addPin('main', 'shLat', 'Đường bên', '#5eead4', onA(SH, 0.0, 0.065, 0.1), { modes: ['senses'], ax: -0.7, ay: -2.0 });
+  addPin('main', 'shAmp', 'Bóng Lorenzini', '#fbbf24', onA(SH, 0.72, 0.0, 0.03), { modes: ['senses'], ax: -0.1 });
+  addPin('main', 'prey', 'Cá bơn vùi cát', '#fbbf24', () => [flatfish.position.x, flatfish.position.y + 0.05, flatfish.position.z], { modes: ['senses'] });
+  addPin('main', 'dpMelon', 'Dưa (melon)', '#fde047', onA(DP, 1.04, 0.1, 0), { modes: ['senses'] });
+  addPin('main', 'dpJaw', 'Mỡ hàm dưới → tai', '#fde047', onA(DP, 0.98, -0.06, 0.05), { modes: ['senses'], ay: 0.3 });
+  addPin('main', 'school', 'Đàn cá', '#7dd3fc', fixed(SCHOOL.x, SCHOOL.y + 0.2, SCHOOL.z), { modes: ['senses'] });
+  // khung cận
+  addPin('close', 'skDent', 'Răng da (vảy tấm)', '#a3e635', fixed(-0.45, SHP_Y + 0.04, 0.3), { modes: ['skin'], ax: -0.6 });
+  addPin('close', 'skDir', 'Chóp vảy → đuôi', '#a3e635', fixed(0.65, SHP_Y + 0.05, -0.35), { modes: ['skin'], ax: -0.4 });
+  addPin('close', 'skEpi', 'Biểu bì', '#cbd5e1', fixed(0.85, DPB_Y - 0.01, 0.45), { modes: ['skin'], ax: 0.05, ay: -0.5 });
+  addPin('close', 'skBlub', 'Lớp mỡ', '#fde68a', fixed(0.85, DPB_Y - 0.165, 0.45), { modes: ['skin'], ax: 0.05, ay: -0.5 });
+  addPin('close', 'skMus', 'Cơ', '#fca5a5', fixed(0.85, DPB_Y - 0.39, 0.45), { modes: ['skin'], ax: 0.05, ay: -0.5 });
+  addPin('close', 'thSh', 'Băng chuyền răng', '#f8fafc', fixed(0, JAW_Y + 0.26, 0.05), { modes: ['senses'] });
+  addPin('close', 'thDp', '1 hàng răng nón', '#f8fafc', fixed(0.35, -0.36, 0), { modes: ['senses'] });
+
+  const projV = V3(0, 0, 0);
+  function pinVisible(p) { return state.labels && p.modes.includes(state.mode) && p.show() && (p.pane === 'main' || hasClose()); }
+  const pinBoxes = [];
+  function updatePins(rects) {
+    pinBoxes.length = 0;
+    for (const p of pins) {
+      const rc = p.pane === 'main' ? rects.main : rects.close;
+      let vis = !!rc && pinVisible(p);
+      if (vis) {
+        const pos = p.getPos();
+        projV.set(pos[0], pos[1], pos[2]).project(p.pane === 'main' ? cam : camC);
+        const sx = rc.x + (projV.x * 0.5 + 0.5) * rc.w, sy = rc.y + (-projV.y * 0.5 + 0.5) * rc.h;
+        if (projV.z > 1 || sx < rc.x + 16 || sx > rc.x + rc.w - 16 || sy < rc.y + 40 || sy > rc.y + rc.h - 30) vis = false;
+        else {
+          // kích thước nhãn đo một lần (xóa khi đổi cỡ khung)
+          const w = p._w || (p._w = p.el.offsetWidth || 90), h = p._h || (p._h = p.el.offsetHeight || 23);
+          pinBoxes.push({ p, rc, w, h, x: sx + p.ax * w, y: sy + p.ay * h });
+        }
+      }
+      if (p._vis !== vis) { p.el.classList.toggle('hide', !vis); p._vis = vis; if (vis) p._off = p._tx = p._ty = null; }
+    }
+    // Tránh chồng nhãn: giữ nhãn trong khung (cách mép 6px). Thứ tự ưu tiên cố định (thứ tự khai báo): nhãn trước đứng yên, nhãn sau né.
+    // Có độ trễ (đã né thì chỉ về chỗ cũ khi cách hẳn 12px) và trượt mượt, để nhãn không giật khi con vật nhấp nhô.
+    const G = 3, hit = (a, b, g) => a.rc === b.rc && a.x < b.x + b.w + g && b.x < a.x + a.w + g && a.y < b.y + b.h + g && b.y < a.y + a.h + g;
+    for (let i = 0; i < pinBoxes.length; i++) {
+      const b = pinBoxes[i], rc = b.rc, p = b.p, minY = rc.y + 34, maxY = rc.y + rc.h - 6 - b.h, y0 = b.y;
+      b.x = Math.min(Math.max(b.x, rc.x + 6), rc.x + rc.w - 6 - b.w);
+      b.y = Math.min(b.y, maxY);
+      // ứng viên: vị trí tự nhiên; ngay trên/dưới, trái/phải từng nhãn đã đặt; bỏ chỗ chạm nhãn khác hoặc ra ngoài khung;
+      // chọn chỗ gần vị trí tự nhiên và gần chỗ khung trước (độ trễ: đang né thì chỉ về chỗ tự nhiên khi cách hẳn 12px)
+      const xN = b.x, yN = b.y, minX = rc.x + 6, maxX = rc.x + rc.w - 6 - b.w;
+      const px = p._tx != null ? p._tx : xN, py = p._ty != null ? p._ty : yN;
+      const wasMoved = p._ty != null && (Math.abs(p._tx - p._xN) > 1 || Math.abs(p._ty - p._yN) > 1);
+      const cands = [[xN, yN]];
+      for (let j = 0; j < i; j++) {
+        const o = pinBoxes[j];
+        if (o.rc === rc) cands.push([xN, o.y - b.h - G], [xN, o.y + o.h + G], [o.x + o.w + G, yN], [o.x - b.w - G, yN]);
+      }
+      let bx = xN, by = yN, bestC = Infinity;
+      for (const [cx, cy] of cands) {
+        if (cy > maxY || cx < minX || cx > maxX || (cy < minY && cy !== yN)) continue;
+        b.x = cx; b.y = cy;
+        const g = cx === xN && cy === yN && wasMoved ? 12 : G - 0.5;
+        let ok = true;
+        for (let j = 0; j < i && ok; j++) if (hit(b, pinBoxes[j], g)) ok = false;
+        if (!ok) continue;
+        const cost = Math.abs(cx - xN) + Math.abs(cy - yN) + 0.8 * (Math.abs(cx - px) + Math.abs(cy - py));
+        if (cost < bestC) { bestC = cost; bx = cx; by = cy; }
+      }
+      b.x = bx; b.y = by; p._tx = bx; p._ty = by; p._xN = xN; p._yN = yN;
+      // trượt mượt phần lệch do né nhãn; nhãn mới hiện thì đặt thẳng
+      const ox = b.x - xN, oy = b.y - y0;
+      if (p._off == null) p._off = [ox, oy]; else { p._off[0] += (ox - p._off[0]) * 0.2; p._off[1] += (oy - p._off[1]) * 0.2; }
+      const x = Math.min(Math.max(xN + p._off[0], minX), maxX), y = Math.min(y0 + p._off[1], maxY);
+      p.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+    }
+  }
+  function cyclePin(dir) {
+    const vis = pins.map((p, i) => [p, i]).filter(([p]) => pinVisible(p) && p._vis);
+    if (!vis.length) return;
+    let j = vis.findIndex(([, i]) => i === state.activePin);
+    j = j < 0 ? (dir > 0 ? 0 : vis.length - 1) : (j + dir + vis.length) % vis.length;
+    focusPinPoint(vis[j][1]);
+  }
+
+  // ============================================================ 13. CHUYỂN CHẾ ĐỘ
+  const chipsEl = $('modeChips');
+  MODES.forEach((m, i) => {
+    const b = document.createElement('button');
+    b.className = 'chip'; b.type = 'button'; b.dataset.id = m.id;
+    b.style.setProperty('--c', m.c);
+    b.innerHTML = `<kbd>${i + 1}</kbd>${m.name}`;
+    b.addEventListener('click', () => setMode(m.id));
+    chipsEl.appendChild(b);
+  });
+  const pillEl = $('modePill'), breathPill = $('breathPill'), heatLegend = $('heatLegend');
+  function setStatus(t) { const el = $('pillStatus'); if (el.textContent !== t) el.textContent = t; }
+  function setMode(id) {
+    if (!MODE_IDX.hasOwnProperty(id)) return;
+    const m = MODES[MODE_IDX[id]];
+    state.mode = id;
+    if (id !== 'thermal') state.cut = false;
+    chipsEl.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.id === id));
+    pillEl.style.setProperty('--c', m.c);
+    $('pillMode').textContent = m.name; setStatus(m.status);
+    $('modeKick').textContent = `Chế độ ${MODE_IDX[id] + 1}/7 · ${m.name}`;
+    $('modeKick').style.setProperty('--c', m.c);
+    $('modeTitle').textContent = m.title;
+    $('modeBody').innerHTML = m.body;
+    $('modeExtra').innerHTML = m.extra || '';
+    cmpTrs.forEach((tr, i) => tr.classList.toggle('on', CMP_ROWS[i].modes.includes(id)));
+    $('closeTitle').textContent = id === 'skin' ? 'Cận cảnh da · ngón tay vuốt' : 'Cận cảnh răng';
+    $('closeTag').style.setProperty('--c', id === 'skin' ? '#a3e635' : '#facc15');
+    breathPill.classList.toggle('hide', id !== 'resp');
+    heatLegend.classList.toggle('hide', id !== 'thermal');
+    const g = id === 'game';
+    ['gameQ', 'gameBtns'].forEach(k => $(k).classList.toggle('hide', !g));
+    $('btnBack').classList.toggle('hide', g);
+    if (g) startGame(); else { $('gameVerdict').classList.remove('show'); Object.values(gameMeshes).forEach(mm => { mm.visible = false; }); }
+    if (id === 'resp') { breath.t = 0; breath.n = 0; $('breathN').textContent = '0'; }
+    bindExtra();
+    syncToggles();
+    layoutDivider();
+    resetCameras();
+    if (hasClose()) { const d = CAMS_C[id]; Object.assign(camCl, orbit(d), { fitK: camCl.fitK }); }
+    $('inspKick').textContent = 'Nhấp nhãn 3D để xem chi tiết';
+    $('inspTitle').textContent = 'Cùng dáng, khác lớp';
+    $('inspDesc').innerHTML = 'Cá mập là <b>cá</b> (lớp Cá sụn). Cá heo là <b>thú</b> (lớp Thú, bộ Cá voi). Nhấp vào nhãn trên mô hình để phóng tới bộ phận đó; nhấp lần nữa để quay lại.';
+  }
+  function bindExtra() {
+    $('modeExtra').querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
+      const a = b.dataset.act;
+      if (a === 'back') toggleBack();
+      else if (a === 'slow') toggleSlow();
+      else if (a === 'cut') toggleCut();
+      else if (a === 'strokeF') setStroke(1);
+      else if (a === 'strokeB') setStroke(-1);
+    }));
+  }
+  function syncToggles() {
+    $('btnLabels').classList.toggle('on', state.labels);
+    $('btnPause').classList.toggle('on', state.paused);
+    $('btnSlow').classList.toggle('on', state.slow);
+    $('btnBack').classList.toggle('on', state.back);
+    $('modeExtra').querySelectorAll('[data-act]').forEach(b => {
+      const a = b.dataset.act;
+      b.classList.toggle('on', (a === 'back' && state.back) || (a === 'slow' && state.slow) || (a === 'cut' && state.cut) || (a === 'strokeF' && state.stroke > 0) || (a === 'strokeB' && state.stroke < 0));
+    });
+    const fl = $('feelLive');
+    if (fl) fl.innerHTML = state.stroke > 0
+      ? 'Cá mập: <b>mượt</b>, ngón tay trượt theo chiều vảy · Cá heo: <b>trơn</b>'
+      : 'Cá mập: <b style="color:#fca5a5">nhám, ráp tay</b>, chóp vảy cản ngón tay · Cá heo: vẫn <b>trơn</b>';
+    if (state.mode === 'thermal') setStatus(state.cut ? 'Cắt ngang thân' : 'Nhìn bề mặt');
+  }
+  function toggleBack() { if (state.mode === 'game') return; state.back = !state.back; syncToggles(); resetCameras(); }
+  function toggleSlow() { state.slow = !state.slow; syncToggles(); }
+  function togglePause() { state.paused = !state.paused; syncToggles(); }
+  function toggleCut() { if (state.mode !== 'thermal') setMode('thermal'); state.cut = !state.cut; syncToggles(); resetCameras(); }
+  function setStroke(s) { state.stroke = s; syncToggles(); }
+
+  // ============================================================ 14. TRÒ CHƠI
+  const verdictEl = $('gameVerdict');
+  function showQuestion() {
+    const q = GAME[game.i];
+    Object.entries(gameMeshes).forEach(([k, mm]) => { mm.visible = false; });
+    gameMesh(q.id).visible = true;
+    gameGroup.rotation.y = 0.5;
+    $('gameNum').textContent = `Câu ${game.i + 1}/${GAME.length} · điểm ${game.score}`;
+    $('gameName').textContent = q.name; $('gameSci').textContent = q.sci;
+    $('btnFish').classList.remove('hide'); $('btnMammal').classList.remove('hide');
+    $('btnNext').classList.add('hide');
+    verdictEl.classList.remove('show');
+    const info = $('gameInfo');
+    if (info) info.innerHTML = `<div class="live">Câu <b>${game.i + 1}/${GAME.length}</b> · Điểm <b>${game.score}</b> · ${q.size}</div><p class="note">Đoán xong mới hiện manh mối.</p>`;
+  }
+  function startGame() { game.i = 0; game.score = 0; game.answered = false; game.done = false; $('btnNext').innerHTML = 'Câu tiếp <kbd>N</kbd>'; showQuestion(); }
+  function answer(choice) {
+    if (state.mode !== 'game' || game.answered || game.done) return;
+    const q = GAME[game.i], ok = choice === q.ans;
+    game.answered = true;
+    if (ok) game.score++;
+    const word = q.ans === 'fish' ? 'CÁ' : 'THÚ';
+    verdictEl.textContent = ok ? `Đúng! Là ${word}` : `Chưa đúng: là ${word}`;
+    verdictEl.style.background = ok ? 'rgba(22,163,74,.88)' : 'rgba(220,38,38,.88)';
+    verdictEl.style.color = '#fff';
+    verdictEl.classList.add('show');
+    $('gameNum').textContent = `Câu ${game.i + 1}/${GAME.length} · điểm ${game.score}`;
+    $('btnFish').classList.add('hide'); $('btnMammal').classList.add('hide');
+    const last = game.i === GAME.length - 1;
+    $('btnNext').innerHTML = last ? 'Xem kết quả <kbd>N</kbd>' : 'Câu tiếp <kbd>N</kbd>';
+    $('btnNext').classList.remove('hide');
+    const info = $('gameInfo');
+    if (info) info.innerHTML = `<div class="live">Câu <b>${game.i + 1}/${GAME.length}</b> · Điểm <b>${game.score}</b> · ${q.size}</div>
+      <ul id="clueList" style="margin-top:6px">${q.clues.map(([k, v]) => `<li style="--b:${q.ans === 'fish' ? '#f59e0b' : '#0ea5e9'}"><b>${k}:</b> ${v}</li>`).join('')}</ul>`;
+    setTimeout(() => verdictEl.classList.remove('show'), 1600);
+  }
+  function nextQuestion() {
+    if (state.mode !== 'game') return;
+    if (game.done) { startGame(); return; }
+    if (!game.answered) return;
+    game.answered = false;
+    if (game.i < GAME.length - 1) { game.i++; showQuestion(); return; }
+    game.done = true;
+    verdictEl.textContent = `${game.score}/${GAME.length} câu đúng`;
+    verdictEl.style.background = 'rgba(15,23,42,.92)';
+    verdictEl.classList.add('show');
+    $('gameNum').textContent = 'Kết quả'; $('gameName').textContent = `Bạn đúng ${game.score}/${GAME.length} câu`; $('gameSci').textContent = game.score === GAME.length ? 'Xuất sắc!' : 'Chơi lại để thử lần nữa';
+    $('btnNext').innerHTML = 'Chơi lại <kbd>N</kbd>';
+    const info = $('gameInfo');
+    if (info) info.innerHTML = `<div class="live score">Điểm: ${game.score}/${GAME.length}</div><p class="note">Mẹo: nhìn <b>đuôi</b> trước (ngang hay dọc), rồi nghĩ tới <b>thở bằng gì</b> và <b>có nuôi con bằng sữa</b> không. Nhớ các ngoại lệ: hải cẩu, cá đuối, cá ngựa, cá mặt trăng.</p>`;
+  }
+  $('btnFish').addEventListener('click', () => answer('fish'));
+  $('btnMammal').addEventListener('click', () => answer('mammal'));
+  $('btnNext').addEventListener('click', nextQuestion);
+
+  // ============================================================ 15. CHUỘT, CẢM ỨNG, NÚT
+  const cvs = renderer.domElement;
+  const ptrs = new Map();
+  let drag = null, pinch = null;
+  function paneAt(cx, cy) {
+    const r = stage.getBoundingClientRect(), rects = paneRects(stageW, stageH);
+    const x = cx - r.left, y = cy - r.top;
+    if (rects.close && x >= rects.close.x && y >= rects.close.y) return 'close';
+    return 'main';
+  }
+  const camOf = pane => pane === 'close' ? camCl : camM;
+  const R_LIM = { main: [1.6, 16], close: [1.0, 7] };
+  function startDrag(p) { const pane = paneAt(p.x, p.y), c = camOf(pane); drag = { pane, c, x: p.x, y: p.y, th: c.tTh, ph: c.tPh, moved: false }; }
+  function startPinch() {
+    const [a, b] = [...ptrs.values()], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, pane = paneAt(mx, my), c = camOf(pane);
+    pinch = { pane, c, d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), r: c.tR, mx, my, t: c.tTarget.clone() };
+  }
+  cvs.addEventListener('pointerdown', e => {
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try { cvs.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
+    stage.classList.add('dragging');
+    if (ptrs.size === 1) startDrag(ptrs.get(e.pointerId));
+    else { drag = null; startPinch(); }
+  });
+  cvs.addEventListener('pointermove', e => {
+    const p = ptrs.get(e.pointerId);
+    if (!p) return;
+    p.x = e.clientX; p.y = e.clientY;
+    if (pinch && ptrs.size >= 2) {
+      const [a, b] = [...ptrs.values()], d = Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), lim = R_LIM[pinch.pane];
+      pinch.c.tR = clamp(pinch.r * (pinch.d / d), lim[0], lim[1]);
+      const k = pinch.c.r * 0.0016, dx = (a.x + b.x) / 2 - pinch.mx, dy = (a.y + b.y) / 2 - pinch.my;
+      const rx = Math.cos(pinch.c.th), rz = -Math.sin(pinch.c.th);
+      pinch.c.tTarget.set(clamp(pinch.t.x - dx * k * rx, -4, 4), clamp(pinch.t.y + dy * k, -2, 3), clamp(pinch.t.z - dx * k * rz, -4, 4));
+      return;
+    }
+    if (drag && ptrs.size === 1) {
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.hypot(dx, dy) > 4) drag.moved = true;
+      drag.c.tTh = drag.th - dx * 0.0065;
+      drag.c.tPh = clamp(drag.ph - dy * 0.0055, 0.3, 2.4);
+    }
+  });
+  function endPointer(e) {
+    ptrs.delete(e.pointerId);
+    if (ptrs.size < 2) pinch = null;
+    if (ptrs.size === 1) startDrag([...ptrs.values()][0]);
+    else if (ptrs.size === 0) { drag = null; stage.classList.remove('dragging'); }
+  }
+  cvs.addEventListener('pointerup', endPointer);
+  cvs.addEventListener('pointercancel', endPointer);
+  for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
+  cvs.addEventListener('wheel', e => {
+    e.preventDefault();
+    const pane = paneAt(e.clientX, e.clientY), c = camOf(pane), lim = R_LIM[pane];
+    c.tR = clamp(c.tR * (1 + Math.sign(e.deltaY) * 0.08), lim[0], lim[1]);
+  }, { passive: false });
+  function stepZoom(f) { const c = camM, lim = R_LIM.main; c.tR = clamp(c.tR * f, lim[0], lim[1]); if (hasClose()) camCl.tR = clamp(camCl.tR * f, R_LIM.close[0], R_LIM.close[1]); }
+  $('btnZoomIn').addEventListener('click', () => stepZoom(0.8));
+  $('btnZoomOut').addEventListener('click', () => stepZoom(1.25));
+  $('btnZoomReset').addEventListener('click', resetCameras);
+  $('btnReset').addEventListener('click', resetCameras);
+  $('btnLabels').addEventListener('click', () => { state.labels = !state.labels; syncToggles(); });
+  $('btnPause').addEventListener('click', togglePause);
+  $('btnSlow').addEventListener('click', toggleSlow);
+  $('btnBack').addEventListener('click', toggleBack);
+
+  const LS_PRESENT = 'camapcaheo-present';
+  function setPresent(on) {
+    document.documentElement.classList.toggle('present', on);
+    for (const p of pins) p._w = p._h = 0;
+    $('btnPresent').classList.toggle('on', on);
+    try { localStorage.setItem(LS_PRESENT, on ? '1' : '0'); } catch (err) { /* storage có thể bị chặn trong iframe */ }
+    requestAnimationFrame(resize);
+  }
+  $('btnPresent').addEventListener('click', () => setPresent(!document.documentElement.classList.contains('present')));
+  const fsEnabled = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  if (!fsEnabled) $('btnFull').style.display = 'none';
+  function toggleFullscreen() {
+    if (!fsEnabled) return;
+    const d = document, el = d.documentElement;
+    if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+    else { const r = (el.requestFullscreen || el.webkitRequestFullscreen).call(el); if (r && r.catch) r.catch(() => {}); }
+  }
+  $('btnFull').addEventListener('click', toggleFullscreen);
+  const helpEl = $('helpOverlay');
+  const toggleHelp = force => helpEl.classList.toggle('hide', force === undefined ? !helpEl.classList.contains('hide') : !force);
+  $('btnHelp').addEventListener('click', () => toggleHelp());
+  $('btnHelpClose').addEventListener('click', () => toggleHelp(false));
+  helpEl.addEventListener('click', e => { if (e.target === helpEl) toggleHelp(false); });
+
+  const MODE_KEYS = MODES.map(m => m.id);
+  function keyAction(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return null;
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return null;
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (k >= '1' && k <= '7') return () => setMode(MODE_KEYS[+k - 1]);
+    switch (k) {
+      case ' ': return togglePause;
+      case 's': return toggleSlow;
+      case 'b': return toggleBack;
+      case 'c': return toggleCut;
+      case 'l': return () => $('btnLabels').click();
+      case 'ArrowRight': return () => cyclePin(1);
+      case 'ArrowLeft': return () => cyclePin(-1);
+      case 'r': return resetCameras;
+      case 'p': return () => $('btnPresent').click();
+      case 'f': return toggleFullscreen;
+      case '?': case 'k': return () => toggleHelp();
+      case '+': case '=': return () => stepZoom(0.8);
+      case '-': case '_': return () => stepZoom(1.25);
+      case 'a': return state.mode === 'game' ? () => answer('fish') : null;
+      case 'd': return state.mode === 'game' ? () => answer('mammal') : null;
+      case 'n': case 'Enter': return state.mode === 'game' ? nextQuestion : null;
+      case 'Escape': return helpEl.classList.contains('hide') ? null : () => toggleHelp(false);
+      default: return null;
+    }
+  }
+  window.addEventListener('keydown', e => {
+    const fn = keyAction(e);
+    if (!fn) return;
+    e.preventDefault();
+    if (!e.repeat) fn();
+  });
+  // Space/Enter trên nút đang focus không được "bấm" thêm lần nữa
+  window.addEventListener('keyup', e => { if ((e.key === ' ' || e.key === 'Enter') && keyAction(e)) e.preventDefault(); });
+
+  // ============================================================ 16. MÔ PHỎNG
+  const breath = { t: 0, n: 0 };
+  const BR = 14;                 // chu kỳ thở rút gọn (ngoài tự nhiên cá heo thở mỗi vài phút)
+  let simT = 0, flow = 0, phSh = 0, phDp = 0;
+  const FOG_BASE = new THREE.Color(0x0e5a82);
+  U.uThermCol.value.copy(WATER_HEAT_COL);
+  const sm = { therm: 0, xSh: 0, xDp: 0, gSh: 0, gDp: 0, flowK: 1, aSh: 1, aDp: 1, shY: SH_DEPTH, gw: [0, 0, 0, 0, 0], gwD: [0, 0, 0, 0, 0] };
+  const ease = (cur, tgt, k) => cur + (tgt - cur) * k;
+  const _a = V3(0, 0, 0), _b = V3(0, 0, 0), _c = V3(0, 0, 0);
+  function aimRing(ring, from, to) {
+    const u = ring.material.uniforms;
+    u.uC.value.copy(from);
+    _c.subVectors(to, from);
+    const d = _c.length();
+    u.uE1.value.copy(_c).multiplyScalar(1 / Math.max(1e-4, d));
+    u.uE2.value.set(-u.uE1.value.y, u.uE1.value.x, 0).normalize();
+    u.uDist.value = d;
+    u.uT.value = simT;
+  }
+  function breathPhase(t) {
+    // trả về { y, pitch, lung, emit, label }
+    if (t < 8) return { y: DP_DEPTH, pitch: 0, lung: mix(1.0, 0.82, t / 8), emit: false, label: 'Lặn · nín thở' };
+    if (t < 10.5) { const u = sstep(8, 10.5, t); return { y: mix(DP_DEPTH, 3.0, u), pitch: 0.25 * Math.sin(Math.PI * u), lung: 0.82, emit: false, label: 'Nổi lên mặt nước' }; }
+    if (t < 11.0) { const u = (t - 10.5) / 0.5; return { y: 3.0, pitch: 0, lung: mix(0.82, 0.2, u), emit: true, label: 'Thở ra · phun hơi' }; }
+    if (t < 11.8) { const u = (t - 11.0) / 0.8; return { y: 3.0, pitch: 0, lung: mix(0.2, 1.0, u), emit: false, label: 'Hít vào · đóng lỗ thở' }; }
+    if (t < 12) return { y: 3.0, pitch: 0, lung: 1, emit: false, label: 'Đóng lỗ thở' };
+    const u = sstep(12, 14, t);
+    return { y: mix(3.0, DP_DEPTH, u), pitch: -0.25 * Math.sin(Math.PI * u), lung: 1, emit: false, label: 'Lặn xuống' };
+  }
+  let lastBreathTxt = '';
+  function simulate(dt, sdt) {
+    const m = state.mode, k = 1 - Math.pow(0.02, dt);
+    const isGame = m === 'game', isTherm = m === 'thermal', isSense = m === 'senses', isResp = m === 'resp', isSkin = m === 'skin';
+    simT += sdt;
+    U.uTime.value = simT;
+    // dòng nước & thân bơi
+    const fk = isGame ? 0.25 : isSense ? 0.45 : (isTherm && state.cut) ? 0.5 : 1;
+    sm.flowK = ease(sm.flowK, fk, k);
+    flow += FLOW_SPEED * sm.flowK * sdt;
+    U.uFlow.value = flow;
+    reef.position.x = -(flow % REEF_P);
+    phSh += sdt * TAU * 1.25; phDp += sdt * TAU * 0.95;
+    swSh.uPhase.value = phSh; swDp.uPhase.value = phDp;
+    const amp = isSense ? 0.8 : (isTherm && state.cut) ? 0.35 : 1;
+    sm.aSh = ease(sm.aSh, amp, k); sm.aDp = ease(sm.aDp, amp, k);
+    swSh.uSwimAmp.value = sm.aSh; swDp.uSwimAmp.value = sm.aDp;
+    // hiện/ẩn theo chế độ
+    SH.g.visible = DP.g.visible = !isGame;
+    ruler.visible = m === 'swim' || m === 'xray';
+    gameGroup.visible = isGame;
+    skinGroup.visible = isSkin; teethGroup.visible = isSense;
+    // camera nhiệt
+    sm.therm = ease(sm.therm, isTherm ? 1 : 0, k);
+    U.uThermal.value = sm.therm;
+    U.uFogCol.value.copy(FOG_BASE).lerp(WATER_HEAT_COL, sm.therm);
+    const cut = isTherm && state.cut;
+    sm.gSh = ease(sm.gSh, cut ? 0.32 : 0, k); sm.gDp = ease(sm.gDp, cut ? 0.45 : 0, k);
+    swSh.uGap.value = sm.gSh < 0.002 ? 0 : sm.gSh; swDp.uGap.value = sm.gDp < 0.002 ? 0 : sm.gDp;
+    // X-quang
+    sm.xSh = ease(sm.xSh, m === 'xray' ? 1 : isResp ? 0.72 : 0, k);
+    sm.xDp = ease(sm.xDp, m === 'xray' ? 1 : isResp ? 0.72 : isSense ? 0.6 : 0, k);
+    setXray(SH, sm.xSh < 0.003 ? 0 : sm.xSh); setXray(DP, sm.xDp < 0.003 ? 0 : sm.xDp);
+    SH.bone.visible = DP.bone.visible = m === 'xray' && sm.xSh > 0.3;
+    // nội tạng: [mang, tim, phổi, dưa/mỡ hàm, gan]
+    const gS = isResp ? [1, 1, 0, 0, 0.45] : [0, 0, 0, 0, 0];
+    const gD = isResp ? [0, 1, 1, 0, 0] : isSense ? [0, 0, 0, 1, 0] : [0, 0, 0, 0, 0];
+    let anyS = 0, anyD = 0;
+    for (let i = 0; i < 5; i++) { sm.gw[i] = ease(sm.gw[i], gS[i], k); sm.gwD[i] = ease(sm.gwD[i], gD[i], k); anyS += sm.gw[i]; anyD += sm.gwD[i]; }
+    const oS = SH.organ.material.uniforms, oD = DP.organ.material.uniforms;
+    oS.uGW1.value.set(sm.gw[0], sm.gw[1], sm.gw[2]); oS.uGW2.value.set(sm.gw[3], sm.gw[4], 0);
+    oD.uGW1.value.set(sm.gwD[0], sm.gwD[1], sm.gwD[2]); oD.uGW2.value.set(sm.gwD[3], sm.gwD[4], 0);
+    SH.organ.visible = anyS > 0.02; DP.organ.visible = anyD > 0.02;
+    oS.uPulse.value = Math.pow(Math.abs(Math.sin(simT * Math.PI * 0.9)), 8);
+    oD.uPulse.value = Math.pow(Math.abs(Math.sin(simT * Math.PI * 1.1)), 8);
+    const sS = SH.skin.material.uniforms, sD = DP.skin.material.uniforms;
+    sS.uGillGlow.value = isResp ? 0.55 + 0.45 * Math.sin(simT * 4) : 0;
+    sS.uSense.value = ease(sS.uSense.value, isSense ? 1 : 0, k);
+    // nhịp thở cá heo
+    let dpY = DP_DEPTH, pitch = 0, emit = false;
+    if (isResp) {
+      const prev = breath.t;
+      breath.t = (breath.t + sdt) % BR;
+      if (prev < 10.5 && breath.t >= 10.5) { breath.n++; $('breathN').textContent = String(breath.n); }
+      const b = breathPhase(breath.t);
+      dpY = b.y + (b.y > 2.9 ? Math.sin(simT * 3) * 0.015 : 0); pitch = b.pitch; emit = b.emit && sdt > 0;
+      oD.uBreath.value = b.lung;
+      sD.uBlowGlow.value = b.y > 2.9 ? 1 : 0;
+      const wait = breath.t < 10.5 ? 10.5 - breath.t : BR - breath.t + 10.5;
+      const txt = breath.t >= 10.5 && breath.t < 11.8 ? 'bây giờ' : wait.toFixed(0) + ' s';
+      if (txt !== lastBreathTxt) { $('breathIn').textContent = txt; lastBreathTxt = txt; }
+      setStatus(b.label);
+    } else { oD.uBreath.value = 0.6; sD.uBlowGlow.value = 0; }
+    DP.g.position.y = ease(DP.g.position.y, dpY, isResp ? 1 : k);
+    DP.g.rotation.z = ease(DP.g.rotation.z, pitch, isResp ? 1 : k);
+    // giác quan: cá mập sát đáy, săn cá bơn vùi cát
+    sm.shY = ease(sm.shY, isSense ? -1.6 : isResp ? -0.15 : SH_DEPTH, k);
+    camOffY = ease(camOffY, isResp && state.activePin < 0 ? 1.5 * clamp((DP.g.position.y - DP_DEPTH) / (3.0 - DP_DEPTH), 0, 1) : 0, k * 0.7);
+    SH.g.position.y = sm.shY;
+    SH.g.updateMatrixWorld(); DP.g.updateMatrixWorld();
+    flatfish.visible = eField.visible = isSense;
+    echoOut.visible = echoBack.visible = school.visible = isSense;
+    if (isSense) {
+      const fx = (((4 - flow) % 9) + 9) % 9 - 4.5;
+      flatfish.position.set(fx, FLOOR_Y + 0.03, 0.05);
+      sS.uAmpGlow.value = Math.exp(-Math.pow(fx - 0.7, 2) / 0.35);
+      eField.material.uniforms.uC.value.copy(flatfish.position);
+      eField.material.uniforms.uT.value = simT;
+      eField.material.uniforms.uOn.value = 0.5 + 0.5 * sS.uAmpGlow.value;
+      toWorld(DP, 1.2, 0.06, 0, _a);
+      aimRing(echoOut, _a, SCHOOL);
+      toWorld(DP, 1.0, -0.06, 0, _b);
+      aimRing(echoBack, SCHOOL, _b);
+      updateSchool(simT);
+      updateSharkTeeth(simT);
+    } else sS.uAmpGlow.value = 0;
+    // hạt
+    updateTrails(sdt, !isGame && !isResp, sm.flowK);
+    updateGills(isResp, simT);
+    updateSpray(sdt, emit);
+    // trò chơi: bàn xoay
+    if (isGame) { gameGroup.rotation.y += sdt * 0.35; gameGroup.position.y = 0.2 + Math.sin(simT * 1.2) * 0.04; }
+    // cận cảnh da: ngón tay vuốt
+    if (isSkin) animateSkin();
+  }
+  let lastStroke = 0;
+  function animateSkin() {
+    const P = 2.2, p = (simT % P) / P, dir = state.stroke;
+    const touch = p < 0.7, u = touch ? sstep(0, 0.7, p) : 1 - sstep(0.7, 1, p);
+    const x = dir > 0 ? mix(-0.7, 0.7, u) : mix(0.7, -0.7, u);
+    const lift = touch ? 0 : 0.14 * Math.sin(Math.PI * (p - 0.7) / 0.3);
+    const jitter = touch && dir < 0 ? Math.abs(Math.sin(simT * 55)) * 0.014 : 0;
+    fingerSh.position.set(x, SHP_Y + 0.035 + lift + jitter, 0);
+    fingerDp.position.set(x, DPB_Y + 0.004 + lift, 0);
+    const ry = dir > 0 ? 0 : Math.PI;
+    fingerSh.rotation.y = fingerDp.rotation.y = ry;
+    fingerSh.rotation.z = jitter * 4;
+    if (lastStroke !== dir) { lastStroke = dir; syncToggles(); }
+    for (let i = 0; i < FLAKE_N; i++) {
+      const s = flakeSeed[i], a = (simT * 0.22 + s[2]) % 1;
+      flakePos[i * 3] = s[0] + a * 0.12; flakePos[i * 3 + 1] = DPB_Y + 0.01 + a * 0.32; flakePos[i * 3 + 2] = s[1] + Math.sin(a * 6 + i) * 0.03;
+    }
+    flakeGeo.attributes.position.needsUpdate = true;
+  }
+
+  // ============================================================ 17. KÍCH THƯỚC, CHẤT LƯỢNG TỰ ĐIỀU CHỈNH, TẠM DỪNG KHI ẨN
+  function resize() {
+    const w = Math.max(1, stage.clientWidth), h = Math.max(1, stage.clientHeight);
+    stageW = w; stageH = h;
+    for (const p of pins) p._w = p._h = 0;
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(w, h);
+    U.uPixelRatio.value = dpr;
+    layoutDivider();
+  }
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
+  else window.addEventListener('resize', resize);
+  let ftAvg = 16.7, fastT = 0, slowT = 0, fpsN = 0, fpsT = 0;
+  const perf = { fps: 0, dpr, calls: 0 };
+  window.__cmch.perf = perf;
+  function adaptQuality(ms, dt) {
+    ftAvg += (ms - ftAvg) * 0.05;
+    if (ftAvg > 26) { slowT += dt; fastT = 0; } else if (ftAvg < 17.5) { fastT += dt; slowT = 0; } else { slowT = fastT = 0; }
+    let nd = dpr;
+    if (slowT > 1 && dpr > DPR_MIN) nd = Math.max(DPR_MIN, dpr - 0.25);
+    else if (fastT > 4 && dpr < DPR_MAX) nd = Math.min(DPR_MAX, dpr + 0.25);
+    if (nd !== dpr) { dpr = nd; slowT = fastT = 0; resize(); }
+    perf.dpr = dpr;
+  }
+  let pageVisible = !document.hidden, inView = true;
+  document.addEventListener('visibilitychange', () => { pageVisible = !document.hidden; });
+  if (window.IntersectionObserver) new IntersectionObserver(es => { inView = es[0].isIntersecting; }).observe(stage);
+
+  // ============================================================ 18. VÒNG LẶP VẼ
+  let last = performance.now();
+  function renderPane(sc, c, rc, bg) {
+    const H = stageH;
+    renderer.setViewport(rc.x, H - rc.y - rc.h, rc.w, rc.h);
+    renderer.setScissor(rc.x, H - rc.y - rc.h, rc.w, rc.h);
+    renderer.setClearColor(bg, 1);
+    renderer.clear();
+    renderer.render(sc, c);
+  }
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (!pageVisible || !inView) { last = now; return; }
+    const raw = now - last;
+    const dt = Math.min(0.05, Math.max(0, raw / 1000));
+    last = now;
+    const ts = state.paused ? 0 : state.slow ? 0.25 : 1;
+    const c0 = performance.now();
+    simulate(dt, dt * ts);
+    const rects = paneRects(stageW, stageH);
+    applyCameras(dt, rects);
+    const c1 = performance.now();
+    renderer.setScissorTest(true);
+    renderer.info.autoReset = false; renderer.info.reset();
+    renderPane(scene, cam, rects.main, WATER_BG);
+    if (rects.close) renderPane(sceneC, camC, rects.close, 0x06263d);
+    renderer.setScissorTest(false);
+    perf.calls = renderer.info.render.calls;
+    const c2 = performance.now();
+    updatePins(rects);
+    perf.jsMs = +((perf.jsMs || 0) * 0.95 + ((c1 - c0) + (performance.now() - c2)) * 0.05).toFixed(2);
+    fpsN++; fpsT += Math.min(raw, 1000) / 1000;
+    if (fpsT >= 1) { perf.fps = Math.round(fpsN / fpsT); fpsN = 0; fpsT = 0; }
+    adaptQuality(Math.min(raw, 100), dt);
+  }
+
+  // ============================================================ 19. KHỞI ĐỘNG
+  Object.assign(window.__cmch, { breath, setMode, answer, nextQuestion, toggleCut, toggleBack, setStroke, focusPinPoint, pins, game });
+  let wantPresent = false;
+  try { wantPresent = localStorage.getItem(LS_PRESENT) === '1'; } catch (err) { /* ignore */ }
+  if (wantPresent) setPresent(true);
+  resize();
+  setMode('swim');
+  requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); });
+})();
+</script>
+</body>
+</html>
