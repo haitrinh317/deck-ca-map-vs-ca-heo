@@ -35,6 +35,5 @@ Khi chia sẻ trên Meet, chọn chia sẻ **tab Chrome** và bật chia sẻ â
 ## Nội dung
 
 - `deck-ca-map-vs-ca-heo-v3.html` — deck chính
-- `game-dau-truong-ca-map-vs-ca-heo.html` — game Đấu trường (deck có link sang)
 - `tokens-ca-map-vs-ca-heo.css` — màu, font dùng chung
-- `images/` — ảnh, video, nhạc nền dùng trong deck và game
+- `images/` — ảnh, video, nhạc nền deck dùng
