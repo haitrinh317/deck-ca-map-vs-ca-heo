@@ -1,0 +1,146 @@
+/* =====================================================================
+   TOKEN SYSTEM — "Cá Mập vs Cá Heo" (bài 03, khoá online)
+   Dùng chung cho: deck v3, game Đấu trường, flashcard, (và in A4).
+   Ba lớp: primitive → semantic → component. Sửa màu ở primitive,
+   KHÔNG viết mã màu cứng trong deck/game/flashcard.
+   Tác giả: Chú Chình · haitrinh.org
+   ===================================================================== */
+
+/* ---------- 1. PRIMITIVE (giá trị thô) ---------- */
+:root {
+  /* Biển haitrinh.org */
+  --p-navy-900: hsl(222 47% 11%);   /* nền tối chuẩn site */
+  --p-navy-800: hsl(218 45% 16%);
+  --p-navy-700: hsl(216 40% 22%);
+  --p-teal-500: hsl(187 71% 44%);   /* primary site */
+  --p-teal-300: hsl(187 70% 66%);
+  --p-teal-100: hsl(187 70% 92%);
+
+  /* Giấy & mực (chế độ "bách khoa" sáng) */
+  --p-paper:    #F5F7FA;
+  --p-paper-2:  #E8EDF3;
+  --p-white:    #FFFFFF;
+  --p-ink:      #0F1E36;
+  --p-ink-2:    #3B4A60;   /* chữ phụ trên nền sáng (≥ 7:1 trên paper) */
+  --p-ice:      #C7D9EE;   /* chữ phụ trên nền tối */
+
+  /* Hai phe */
+  --p-red-500:   #E64848;  /* Phe Cá Mập */
+  --p-red-700:   #B42F2F;  /* chữ đỏ trên nền sáng (đủ tương phản) */
+  --p-red-100:   #FDE4E4;
+  --p-amber-500: #FF9F1C;
+  --p-cyan-500:  #00B4D8;  /* Phe Cá Heo */
+  --p-cyan-700:  #0077A3;  /* chữ xanh trên nền sáng */
+  --p-cyan-100:  #DDF5FB;
+  --p-mint-500:  #2EC4B6;
+  --p-violet-500:#8B5CF6;  /* chỉ dùng cho bán cầu não đang ngủ */
+  --p-coral-400: #FF7A6B;  /* thẻ đáp án quiz khởi động */
+  --p-lilac-400: #B197FC;
+
+  /* Nhấn số liệu — CHỈ tô con số, không làm khung viền slide */
+  --p-yellow-400:#FFCC00;
+  --p-yellow-ink:#7A5B00;  /* số vàng trên nền sáng phải dùng tông đậm */
+
+  --p-green-500: #22A06B;  /* đúng */
+  --p-green-100: #DCF5E8;
+}
+
+/* ---------- 2. SEMANTIC (vai trò) ---------- */
+:root {
+  --font: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;          /* chữ thường: tròn, dễ đọc cho trẻ */
+  --font-head: "Baloo 2", "Nunito", system-ui, sans-serif;                     /* tiêu đề, số lớn */
+  --fw-body: 600;   /* Nunito 400 quá mảnh khi Meet nén hình */
+
+  /* Thang chữ cho khung 1920×1080 (Google Meet: chữ học sinh đọc ≥ 28px) */
+  --fs-hero:   96px;   /* con số gây sốc */
+  --fs-title:  56px;   /* tiêu đề slide */
+  --fs-h2:     42px;
+  --fs-body:   34px;
+  --fs-min:    28px;   /* nhỏ nhất cho chữ học sinh phải đọc */
+  --fs-meta:   22px;   /* footer, ghi chú cho chú Chình (không cần đọc) */
+
+  --fw-black: 900; --fw-bold: 800; --fw-semi: 600; --fw-reg: 400;
+  --lh-tight: 1.12; --lh-body: 1.35;
+
+  /* Khoảng cách (bội số 8) */
+  --sp-1: 8px; --sp-2: 16px; --sp-3: 24px; --sp-4: 32px; --sp-5: 48px; --sp-6: 64px; --sp-7: 96px;
+  --radius-s: 12px; --radius-m: 20px; --radius-l: 32px; --radius-pill: 999px;
+
+  /* Phe */
+  --team-shark:   var(--p-red-500);
+  --team-shark-2: var(--p-amber-500);
+  --team-shark-ink: var(--p-red-700);
+  --team-shark-tint: var(--p-red-100);
+  --team-dolphin:   var(--p-cyan-500);
+  --team-dolphin-2: var(--p-mint-500);
+  --team-dolphin-ink: var(--p-cyan-700);
+  --team-dolphin-tint: var(--p-cyan-100);
+
+  --highlight: var(--p-yellow-400);
+  --correct: var(--p-green-500);
+  --brand: var(--p-teal-500);
+
+  --shadow-card: 0 10px 30px rgb(15 30 54 / .12);
+  --shadow-dark: 0 12px 40px rgb(0 0 0 / .35);
+}
+
+/* Chế độ "bách khoa" sáng (mặc định) */
+.theme-light, :root {
+  --bg: var(--p-paper);
+  --bg-2: var(--p-white);
+  --surface: var(--p-white);
+  --line: var(--p-paper-2);
+  --text: var(--p-ink);
+  --text-2: var(--p-ink-2);
+  --num: var(--p-yellow-ink);        /* số liệu trên nền sáng */
+  --num-bg: #FFF4C2;                 /* nền sau số liệu trên nền sáng */
+}
+/* Chế độ "cơ chế" tối */
+.theme-dark {
+  --bg: var(--p-navy-900);
+  --bg-2: var(--p-navy-800);
+  --surface: var(--p-navy-700);
+  --line: rgb(255 255 255 / .14);
+  --text: var(--p-white);
+  --text-2: var(--p-ice);
+  --num: var(--p-yellow-400);
+  --num-bg: rgb(255 204 0 / .12);
+}
+
+/* ---------- 3. COMPONENT (dùng chung) ---------- */
+:root { --quiz-a: var(--p-coral-400); --quiz-b: var(--p-amber-500); --quiz-c: var(--p-mint-500); --quiz-d: var(--p-lilac-400); }  /* 4 màu thẻ A·B·C·D slide khởi động */
+body { font-weight: var(--fw-body); }
+h1, h2, h3, h4, .hero, .t-head { font-family: var(--font-head); }
+svg text { font-family: var(--font-head); }
+.t-num   { color: var(--num); font-weight: var(--fw-black); font-variant-numeric: tabular-nums; }
+.t-shark { color: var(--team-shark-ink); }
+.t-dolphin { color: var(--team-dolphin-ink); }
+.theme-dark .t-shark { color: #FF8A8A; }
+.theme-dark .t-dolphin { color: #6FE0F5; }
+
+.chip {
+  display: inline-flex; align-items: center; gap: .4em;
+  padding: .25em .8em; border-radius: var(--radius-pill);
+  font-weight: var(--fw-bold); line-height: 1.2;
+}
+.chip-shark   { background: var(--team-shark);   color: #fff; }
+.chip-dolphin { background: var(--team-dolphin); color: #04293A; }
+.chip-both    { background: var(--brand); color: #fff; }
+
+.card {
+  background: var(--surface); color: var(--text);
+  border-radius: var(--radius-m); box-shadow: var(--shadow-card);
+}
+.theme-dark .card { box-shadow: var(--shadow-dark); }
+.card-shark   { border-top: 10px solid var(--team-shark); }
+.card-dolphin { border-top: 10px solid var(--team-dolphin); }
+
+/* Footer tác giả — chỉ ghi Chú Chình */
+.brand-footer {
+  font: var(--fw-semi) var(--fs-meta)/1 var(--font);
+  color: var(--brand); letter-spacing: .02em;
+}
+.theme-dark .brand-footer { color: var(--p-teal-300); }
+
+/* In ấn (flashcard, PDF): giữ màu nền */
+@media print { * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
