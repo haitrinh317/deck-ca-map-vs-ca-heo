@@ -3347,6 +3347,8 @@ window.m3dEnter=function(s){
   const i=slides.indexOf(s);[i+1,i+2].forEach(j=>{if(slides[j])slides[j].querySelectorAll('.m3d').forEach(prefetch);});
 };
 m3dEnter(slides[cur]);
+// tải trước tất cả mô hình khi deck vừa mở (mỗi file 5–7 MB, mạng chậm vẫn kịp trước khi tới slide)
+if(okEnv)setTimeout(()=>{let q=loadThree().catch(()=>{});els.forEach(el=>{q=q.then(()=>{el._pf=1;return parse(el.dataset.m3d).catch(()=>{});});});},6000);
 })();
 </script>
 </body>
