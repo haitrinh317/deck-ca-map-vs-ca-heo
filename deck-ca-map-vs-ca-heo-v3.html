@@ -925,6 +925,21 @@ html.noanim .sonar,body.print .sonar{display:none}
 body.mouse-on #bgmBtn{opacity:.7;pointer-events:auto}#bgmBtn:hover,#bgmBtn:focus-visible{opacity:1;pointer-events:auto}
 #bgmBtn.off{box-shadow:inset 0 0 0 2px rgb(255 255 255 / .18)}
 body.print #bgmBtn{display:none!important}
+/* mô hình 3D trong slide (.m3d) */
+.m3d{position:relative;flex:none;overflow:hidden;touch-action:none;cursor:grab;background:radial-gradient(circle at 50% 42%,#21456b,#0b1626 72%);box-shadow:0 18px 50px rgb(0 0 0 / .45)}
+.m3d.round{border-radius:50%}
+.m3d.dragging{cursor:grabbing}
+.m3d canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+.m3d .m3d-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .6s}
+.m3d.live .m3d-poster{opacity:0}
+.m3d .m3d-badge{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);padding:5px 14px;border-radius:999px;background:rgb(5 14 28 / .62);color:#fff;font-size:18px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .4s}
+.m3d.round .m3d-badge{bottom:34px}
+.m3d.live .m3d-badge{opacity:.9}.m3d.touched .m3d-badge{opacity:0}
+.m3d .m3d-msg{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);padding:5px 14px;border-radius:999px;background:rgb(5 14 28 / .7);color:#fff;font-size:17px;white-space:nowrap;pointer-events:none}
+.m3d.round .m3d-msg{bottom:34px}
+.m3d.live .m3d-msg{display:none}
+.credit3d{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;width:max-content;font-size:15px;opacity:.55;max-width:900px;text-align:right}
+body.print .m3d canvas,body.print .m3d-badge,body.print .m3d-msg{display:none}
 </style>
 </head>
 <body>
@@ -1621,7 +1636,7 @@ body.print #bgmBtn{display:none!important}
 <section class="slide theme-dark ocean" data-title="Vòng 4A: Răng & Da" data-tr="zoom">
   <header class="sh"><span class="tag">Vòng 4 · Phần cứng của Cá Mập</span><h1>Răng băng chuyền &amp; da vảy răng</h1></header>
   <div class="grid2">
-    <div class="row" style="align-items:center"><img src="images/shark-jaw-v2.jpg" alt="Kính lúp soi hàm răng nhiều hàng của cá mập" style="width:380px;border-radius:50%">
+    <div class="row" style="align-items:center"><div class="m3d round" data-m3d="images/ham-ca-map-ho.m3d" data-tex="images/ham-ca-map-ho-tex.jpg" data-fit=".68" style="width:380px;height:380px"><img class="m3d-poster" src="images/shark-jaw-v2.jpg" alt="Hàm răng cá mập hổ — mô hình 3D xoay được"></div>
       <div><p class="lead t-shark">Răng băng chuyền</p><p class="sm" style="margin-top:8px">Răng mọc trong lợi, gãy chiếc nào hàng sau trượt lên thay.</p>
         <p class="hero step" data-step="1" style="font-size:80px;margin-top:14px">~8 ngày</p><p class="sm step" data-step="1">cá mập Chanh thay răng mới (loài khác: vài ngày → vài tuần)</p></div></div>
     <div class="row" style="align-items:center"><img src="images/denticles-v2.jpg" alt="Kính lúp soi vảy da hình răng li ti" style="width:380px;border-radius:50%">
@@ -1629,7 +1644,8 @@ body.print #bgmBtn{display:none!important}
         <div class="box sm step" data-step="2" style="margin-top:14px">Cảm hứng cho áo bơi thi đấu <b>Speedo Fastskin</b> (năm 2000).</div></div></div>
   </div>
   <div class="box step" data-step="3" style="margin-top:36px;text-align:center">Cả đời cá mập mọc <b>hàng chục nghìn</b> chiếc răng — cá heo chỉ có <b>1 bộ răng</b>, gãy là mất!</div>
-  <aside class="notes">Không nói "8–10 ngày cho mọi loài": tốc độ thay răng khác nhau theo loài, cá mập Chanh khoảng 8 ngày. Hỏi: "Răng cá heo dùng để nhai không?" — không, chỉ kẹp rồi nuốt.</aside>
+  <p class="credit3d noprint">Mô hình 3D: Tiger Shark Jaw (NHMW-ZOO-FS-50080) — Natural History Museum Vienna · CC BY-NC 4.0 · Sketchfab</p>
+  <aside class="notes">Mô hình 3D thật: hàm cá mập hổ (Bảo tàng Lịch sử Tự nhiên Vienna) — kéo chuột để xoay, cuộn để phóng to, nháy đúp để về góc ban đầu; chỉ cho học sinh các hàng răng dự bị nằm phía trong. Không nói "8–10 ngày cho mọi loài": tốc độ thay răng khác nhau theo loài, cá mập Chanh khoảng 8 ngày. Hỏi: "Răng cá heo dùng để nhai không?" — không, chỉ kẹp rồi nuốt.</aside>
 </section>
 
 <!-- ================= 16. VÒNG 4B ================= -->
@@ -1721,6 +1737,22 @@ body.print #bgmBtn{display:none!important}
     <p class="vid-note noprint">⚠️ Trận đấu <b>giả tưởng</b>: Megalodon tuyệt chủng ~3,6 triệu năm trước, chưa từng gặp Orca ngày nay. · Phím <b>Space</b>: phát / dừng</p>
   </div>
   <aside class="notes">Video 1 phút 43 giây. Space = phát/dừng, → = sang slide. Trước khi bật, hỏi: "Ai đoán phe nào thắng?" Sau video nhấn mạnh: đây là giả định — Megalodon tuyệt chủng khoảng 3,6 triệu năm trước. Bài học thật: trí tuệ và phối hợp bầy đàn của Orca.</aside>
+</section>
+
+<!-- ================= 20c. RĂNG MEGALODON ================= -->
+<section class="slide theme-dark ocean" data-title="Bằng chứng: răng Megalodon">
+  <header class="sh"><span class="tag">Vòng chung kết · Bằng chứng thật</span><h1>Megalodon: chỉ còn lại chiếc răng</h1></header>
+  <div style="display:grid;grid-template-columns:780px 1fr;gap:60px;align-items:center">
+    <div class="m3d" data-m3d="images/rang-megalodon.m3d" data-tex="images/rang-megalodon-tex.jpg" data-fit=".95" style="width:780px;height:660px;border-radius:28px"><img class="m3d-poster" src="images/rang-megalodon-poster.jpg" alt="Răng hoá thạch Megalodon — mô hình 3D xoay được"></div>
+    <div><p class="lead">Video là tưởng tượng — còn đây là <b class="t-shark">răng thật</b>!</p>
+      <p class="sm" style="margin-top:8px">Răng hoá thạch đào được ở Nam Carolina (Mỹ), cách đây hơn 5 triệu năm.</p>
+      <p class="hero step" data-step="1" style="font-size:80px;margin-top:18px">~18 cm</p>
+      <p class="sm step" data-step="1">Răng lớn nhất tìm được dài gần bằng bàn tay người lớn — răng cá mập trắng chỉ khoảng 5–7 cm.</p>
+      <div class="box sm step" data-step="2" style="margin-top:20px">Xương cá mập là <b>sụn</b> — mềm, rất khó hoá thạch. Thứ còn lại chủ yếu là <b>răng</b>: mỗi con rụng hàng chục nghìn chiếc trong đời!</div>
+      <div class="box sm step" data-step="3" style="margin-top:16px">Tuyệt chủng ~3,6 triệu năm trước — chưa ai thấy Megalodon bơi. Kích thước của nó được các nhà khoa học <b>ước tính</b> từ răng.</div></div>
+  </div>
+  <p class="credit3d noprint">Mô hình 3D: Megalodon fossil shark tooth (BIRUG 14906) — Lapworth Museum of Geology · CC BY-NC 4.0 · Sketchfab</p>
+  <aside class="notes">Kéo chuột để xoay răng, chỉ cho học sinh mép răng có răng cưa (để cắt thịt). Hỏi: "Vì sao người ta tìm được răng mà không tìm được xương Megalodon?" → xương sụn khó hoá thạch, răng cứng và rụng rất nhiều. Chiều dài Megalodon chỉ là ước tính (khoảng 15–18 m) — nói "ước tính", không nói như số đo thật. Nguyên nhân tuyệt chủng (biển lạnh đi, ít con mồi, cạnh tranh với tổ tiên cá mập trắng) là các giả thuyết.</aside>
 </section>
 
 <!-- ================= 21. DOMINO ================= -->
@@ -2447,6 +2479,7 @@ function go(i,atEnd){
     {const jc=document.getElementById('jumpCur');if(jc)jc.textContent=cur+1;}
     document.querySelector('#hud i').style.width=((cur+1)/N*100)+'%';
     if(s.id==='slide3d') load3d();
+    if(window.m3dEnter) m3dEnter(s);
     readPts();
     if(!atEnd){ countUp(s); playEnter(s); slideFx(s); }
     syncPresenter();
@@ -3226,6 +3259,95 @@ document.querySelectorAll('video').forEach(v=>{
 [['playWhistle',3600],['playClicks',3000],['playThump',3800]].forEach(([n,ms])=>{const f=window[n];if(typeof f!=='function')return;
   window[n]=function(...a){bgmDuckFor(ms);return f.apply(this,a);};});
 bgmApply(2000);
+
+/* ---- Mô hình 3D trong slide (.m3d): file M3D2 nén gzip, dựng bằng three.js (nạp khi cần) ---- */
+(function(){
+if(isPrint)return;
+const els=[...document.querySelectorAll('.m3d')];if(!els.length)return;
+const okEnv=location.protocol!=='file:'&&'DecompressionStream' in window;
+let threeP=null;
+function loadThree(){return threeP||(threeP=window.THREE?Promise.resolve():new Promise((res,rej)=>{
+  const sc=document.createElement('script');sc.src='three.r128.min.js';sc.onload=res;sc.onerror=()=>rej(new Error('three.js'));document.head.appendChild(sc);}));}
+const cache={};
+function parse(url){return cache[url]||(cache[url]=fetch(url).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.arrayBuffer();}).then(async buf=>{
+  let u=new Uint8Array(buf);
+  if(u[0]===0x1f&&u[1]===0x8b){buf=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();u=new Uint8Array(buf);}
+  if(String.fromCharCode(u[0],u[1],u[2],u[3])!=='M3D2')throw new Error('sai định dạng');
+  const hl=new DataView(buf).getUint32(4,true),head=JSON.parse(new TextDecoder().decode(u.subarray(8,8+hl)));
+  let o=8+hl;
+  const dec=(n,c)=>{const lo=u.subarray(o,o+n),hi=u.subarray(o+n,o+2*n),out=new Uint16Array(n),pv=new Int32Array(c);o+=2*n;
+    for(let i=0,k=0;i<n;i++){const z=lo[i]|hi[i]<<8;pv[k]=(pv[k]+((z>>>1)^-(z&1)))&0xFFFF;out[i]=pv[k];if(++k===c)k=0;}return out;};
+  const meshes=head.meshes.map(([vc,ic])=>{const p=dec(vc*3,3),t=dec(vc*2,2);let nr=null;
+    if(head.normals){nr=new Int8Array(buf,o,vc*3);o+=vc*3;}return {vc,p,t,nr,idx:dec(ic,1)};});
+  return {head,meshes};}));}
+function texP(url){return new Promise((res,rej)=>new THREE.TextureLoader().load(url,res,undefined,()=>rej(new Error('ảnh '+url))));}
+function msg(el,t){let m=el.querySelector('.m3d-msg');if(!m){m=document.createElement('div');m.className='m3d-msg';el.appendChild(m);}m.textContent=t;}
+function prefetch(el){if(okEnv&&!el._pf){el._pf=1;loadThree().catch(()=>{});parse(el.dataset.m3d).catch(()=>{});}}
+function build(v,d,tex){
+  const T=THREE,H=d.head,el=v.el;
+  tex.flipY=false;tex.encoding=T.sRGBEncoding;
+  const mat=H.unlit?new T.MeshBasicMaterial({map:tex,side:T.DoubleSide})
+    :new T.MeshStandardMaterial({map:tex,roughness:H.gloss!=null?Math.min(.9,Math.max(.3,1-H.gloss)):.6,metalness:0,side:T.DoubleSide});
+  const inner=new T.Group();
+  d.meshes.forEach(m=>{const g=new T.BufferGeometry(),P=new Float32Array(m.vc*3),U=new Float32Array(m.vc*2);
+    for(let i=0,k=0;i<P.length;i++){P[i]=H.pmin[k]+m.p[i]*H.ps[k];if(++k===3)k=0;}
+    for(let i=0;i<U.length;i+=2){U[i]=H.umin[0]+m.t[i]*H.us[0];U[i+1]=H.umin[1]+m.t[i+1]*H.us[1];}
+    g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('uv',new T.BufferAttribute(U,2));
+    if(m.nr){const N=new Float32Array(m.vc*3);for(let i=0;i<N.length;i++)N[i]=m.nr[i]/127;g.setAttribute('normal',new T.BufferAttribute(N,3));}
+    else if(!H.unlit)g.computeVertexNormals();
+    g.setIndex(new T.BufferAttribute(m.idx,1));inner.add(new T.Mesh(g,mat));});
+  if(H.matrix){inner.matrixAutoUpdate=false;inner.matrix.fromArray(H.matrix);}
+  inner.updateMatrixWorld(true);
+  const sph=new T.Box3().setFromObject(inner).getBoundingSphere(new T.Sphere()),k=1/sph.radius;
+  const fit=new T.Group();fit.scale.setScalar(k);fit.position.copy(sph.center).multiplyScalar(-k);fit.add(inner);
+  const piv=new T.Group();piv.add(fit);
+  const scene=new T.Scene();scene.add(piv);
+  scene.add(new T.HemisphereLight(0xffffff,0x40566e,.75));
+  const dl=new T.DirectionalLight(0xffffff,.95);dl.position.set(1.2,1.6,2.4);scene.add(dl);
+  const dl2=new T.DirectionalLight(0x9fd8ff,.35);dl2.position.set(-2,-.5,-1.5);scene.add(dl2);
+  const cam=new T.PerspectiveCamera(32,1,.05,50),dist=1/Math.sin(T.MathUtils.degToRad(16))*(+el.dataset.fit||1.04);
+  const r=new T.WebGLRenderer({antialias:true,alpha:true});r.setClearColor(0,0);r.outputEncoding=T.sRGBEncoding;
+  r.setPixelRatio(Math.min(2,devicePixelRatio||1));el.prepend(r.domElement);
+  const y0=+el.dataset.yaw||0,p0=+el.dataset.pitch||0;
+  Object.assign(v,{r,scene,cam,piv,dist,yaw:y0,pitch:p0,zoom:1,auto:true,w:0,h:0,y0,p0,last:0});
+  const bd=document.createElement('div');bd.className='m3d-badge';bd.textContent=el.classList.contains('round')?'🖐 kéo để xoay':'🖐 kéo để xoay · cuộn để phóng to';el.appendChild(bd);
+  let drag=null;
+  el.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};v.auto=false;el.classList.add('dragging','touched');try{el.setPointerCapture(e.pointerId);}catch(_){}});
+  el.addEventListener('pointermove',e=>{if(!drag)return;const s=el.getBoundingClientRect().width/el.offsetWidth||1;
+    v.yaw+=(e.clientX-drag.x)/s*.008;v.pitch=Math.max(-1.45,Math.min(1.45,v.pitch+(e.clientY-drag.y)/s*.008));drag={x:e.clientX,y:e.clientY};});
+  const up=()=>{drag=null;el.classList.remove('dragging');};
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  el.addEventListener('wheel',e=>{e.preventDefault();el.classList.add('touched');v.zoom=Math.max(.45,Math.min(1.8,v.zoom*Math.exp(e.deltaY*.0012)));},{passive:false});
+  el.addEventListener('dblclick',()=>{Object.assign(v,{yaw:v.y0,pitch:v.p0,zoom:1,auto:true});});
+  v.ready=true;el.classList.add('live');
+  if(v.on)loop(v);
+}
+function frame(v,t){
+  const el=v.el,w=el.offsetWidth,h=el.offsetHeight;
+  if(w!==v.w||h!==v.h){v.w=w;v.h=h;v.r.setSize(w,h,false);v.cam.aspect=w/h;v.cam.updateProjectionMatrix();}
+  const dt=v.last?Math.min(.05,(t-v.last)/1000):0;v.last=t;
+  if(v.auto&&animOn())v.yaw+=dt*.4;
+  v.piv.rotation.set(v.pitch,v.yaw,0,'XYZ');
+  v.cam.position.set(0,0,v.dist*v.zoom);v.cam.lookAt(0,0,0);
+  v.r.render(v.scene,v.cam);
+}
+function loop(v){cancelAnimationFrame(v.raf);v.last=0;const f=t=>{if(!v.on)return;frame(v,t);v.raf=requestAnimationFrame(f);};v.raf=requestAnimationFrame(f);}
+function start(el){
+  const v=el._v||(el._v={el,on:false,ready:false});v.on=true;
+  if(v.ready){loop(v);return;}
+  if(v.loading)return;
+  if(!okEnv){msg(el,location.protocol==='file:'?'Mở deck qua web để xoay mô hình 3D':'Trình duyệt chưa hỗ trợ mô hình 3D');return;}
+  v.loading=true;msg(el,'⏳ Đang tải mô hình 3D…');
+  loadThree().then(()=>Promise.all([parse(el.dataset.m3d),texP(el.dataset.tex)])).then(([d,tex])=>build(v,d,tex))
+    .catch(e=>{console.warn('m3d',el.dataset.m3d,e);v.loading=false;msg(el,'Không tải được mô hình 3D');});
+}
+window.m3dEnter=function(s){
+  els.forEach(el=>{if(el._v&&!s.contains(el)){el._v.on=false;cancelAnimationFrame(el._v.raf);}});
+  s.querySelectorAll('.m3d').forEach(start);
+  const i=slides.indexOf(s);[i+1,i+2].forEach(j=>{if(slides[j])slides[j].querySelectorAll('.m3d').forEach(prefetch);});
+};
+m3dEnter(slides[cur]);
+})();
 </script>
 </body>
 </html>

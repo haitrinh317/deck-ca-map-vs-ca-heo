@@ -38,3 +38,10 @@ Khi chia sẻ trên Meet, chọn chia sẻ **tab Chrome** và bật chia sẻ â
 - `tokens-ca-map-vs-ca-heo.css` — màu, font dùng chung
 - `images/` — ảnh, video, nhạc nền deck dùng
 - `mo-hinh-3d/` — mô hình 3D cá mập & cá heo (slide 6), bản sao từ haitrinh.org/mo-hinh-3d
+- `three.r128.min.js` — thư viện three.js (MIT) để xoay mô hình 3D ở slide 17 và 24
+- `images/*.m3d` — mô hình 3D nén: hàm cá mập hổ (slide 17), răng Megalodon (slide 24)
+
+## Nguồn mô hình 3D (CC BY-NC 4.0, chỉ dùng phi thương mại)
+
+- Tiger Shark Jaw (NHMW-ZOO-FS-50080) — Natural History Museum Vienna: https://sketchfab.com/3d-models/tiger-shark-jaw-nhmw-zoo-fs-50080-24a3fb75b6e440cebbaae2e2cf872d15
+- Megalodon fossil shark tooth — Lapworth Museum of Geology: https://sketchfab.com/3d-models/megalodon-fossil-shark-tooth-b7c2c0e4194945a284897abe025e2600
