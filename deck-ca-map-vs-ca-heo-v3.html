@@ -308,7 +308,7 @@ body.print .anc-cd{display:none!important}
 .ocean div > .card:first-child{rotate:-.7deg}.ocean div > .card + .card{rotate:.9deg}
 .rules .rule{border-radius:44px 18px 44px 18px}
 .rules .rule:nth-child(odd){rotate:-1.3deg}.rules .rule:nth-child(even){rotate:1.3deg}
-/* slide 14 Brain Break */
+/* slide 12 Brain Break (01/12 dời lên sau Mini-Game B) */
 .bb{align-items:center;padding:52px 96px 96px}
 .bb-head{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
 .bb-h{font-size:92px}
@@ -498,13 +498,54 @@ body.print #jump,body.print #jumpBtn{display:none!important}
 .reef-msg{position:absolute;left:22px;top:66px;max-width:calc(100% - 44px);font-size:26px;font-weight:var(--fw-bold);line-height:1.3;background:rgb(6 20 38 / .84);color:#fff;padding:12px 20px;border-radius:14px}
 .reef-msg b{color:var(--highlight)}
 .reef-tag{position:absolute;right:22px;top:200px;font-size:24px;font-weight:var(--fw-black);background:#FF8A8A;color:var(--p-ink);padding:8px 18px;border-radius:999px}
-.rf-fish{transition:opacity .8s ease}
-.rf-coral{transition:filter 1.2s ease}
-.rf-algae,.rf-net,.rf-noisefx{transition:opacity .9s ease}
+.rf-ray{transform-box:view-box;transform-origin:0 0;animation:rfray var(--d,10s) ease-in-out var(--dl,0s) infinite alternate}
+@keyframes rfray{from{transform:skewX(-4deg)}to{transform:skewX(4deg)}}
+.rf-wave{animation:rfwave 4s linear infinite}
+.rf-wave.w2{animation-duration:6.5s;animation-direction:reverse}
+@keyframes rfwave{to{transform:translateX(-80px)}}
+.rf-snow circle{fill:#E6F6FF}
+.rf-bub circle{fill:none;stroke:#CFF3FF;stroke-width:1.6}
+.rf-cp{transition:filter 1.3s ease}
+.rf-sway{transform-box:view-box;transform-origin:0 0;animation:rfsway var(--d,5s) ease-in-out var(--dl,0s) infinite alternate}
+@keyframes rfsway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
+.rf-anem{transform-box:view-box;transform-origin:0 -8px;animation:rfanem 3.2s ease-in-out infinite alternate}
+@keyframes rfanem{from{transform:skewX(-8deg)}to{transform:skewX(8deg) scaleY(1.04)}}
+.rf-clown{animation:rfclown 3.6s ease-in-out infinite alternate}
+@keyframes rfclown{0%{transform:translate(-8px,2px)}50%{transform:translate(4px,-6px)}100%{transform:translate(10px,1px)}}
+.rf-wd{transform-box:view-box;transform-origin:0 0;animation:rfsway var(--d,4s) ease-in-out var(--dl,0s) infinite alternate}
+.rf-gr,.rf-gb{transform-box:view-box;transform-origin:0 0;transform:scale(0);transition:transform 1.2s cubic-bezier(.3,1.3,.5,1)}
+.rf-gr{transform:scaleY(.14)}
 .rf-ring{fill:none;stroke:#6FE0F5;stroke-width:4}
+.rf-dazed{opacity:0}
+.rf-dazed text{font:900 30px var(--font-sans,sans-serif);fill:#FFD36E;stroke:#1A2B44;stroke-width:3;paint-order:stroke;transform-box:fill-box;transform-origin:center;animation:rfdaze 1.4s ease-in-out infinite}
+.rf-dazed text:nth-child(2){animation-delay:-.45s}.rf-dazed text:nth-child(3){animation-delay:-.9s}
+@keyframes rfdaze{0%,100%{transform:translateY(0) rotate(-14deg) scale(.85);opacity:.5}50%{transform:translateY(-10px) rotate(14deg) scale(1.15);opacity:1}}
 .reef.noise .rf-ring{stroke:#FF8A8A;stroke-dasharray:10 8}
+.rf-net{opacity:0;transition:opacity .5s ease}
+.reef.net .rf-net{opacity:1}
+.rf-netin{transform:translateY(-430px);transition:transform 1.4s cubic-bezier(.3,1.25,.5,1)}
+.reef.net .rf-netin{transform:none}
+.rf-netsw{transform-box:view-box;transform-origin:195px 40px;animation:rfnet 5s ease-in-out infinite alternate}
+@keyframes rfnet{from{transform:rotate(-2deg)}to{transform:rotate(2.4deg)}}
+.rf-tr{transform:translateY(-340px);opacity:0;transition:transform 2.2s cubic-bezier(.2,.7,.3,1) var(--dl,0s),opacity .6s var(--dl,0s)}
+.reef.net .rf-tr{transform:none;opacity:1}
+.rf-noisefx{opacity:0;transition:opacity .6s ease}
+.reef.noise .rf-noisefx{opacity:1}
+.rf-ship{transform:translateX(440px);transition:transform 1.6s cubic-bezier(.2,.8,.2,1)}
+.reef.noise .rf-ship{transform:none}
+.rf-bob{transform-box:view-box;transform-origin:865px 40px;animation:rfbob 2.8s ease-in-out infinite alternate}
+@keyframes rfbob{from{transform:translateY(-3px) rotate(-1.6deg)}to{transform:translateY(3px) rotate(1.6deg)}}
+.rf-pw{fill:none;stroke:#FFB020;stroke-width:3;transform-box:fill-box;transform-origin:center;animation:rfpw 1.6s ease-out infinite}
+.rf-pw.p2{animation-delay:-.53s}.rf-pw.p3{animation-delay:-1.06s}
+@keyframes rfpw{from{transform:scale(.4);opacity:.9}to{transform:scale(3.4);opacity:0}}
 .rf-noisefx .z{fill:none;stroke:#FFB020;stroke-width:4;stroke-linejoin:round;stroke-dasharray:14 10;animation:rfz .6s linear infinite}
+.reef:not(.noise) .rf-pw,.reef:not(.noise) .rf-noisefx .z{animation-play-state:paused}
 @keyframes rfz{to{stroke-dashoffset:-24}}
+.reef-shock{position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0}
+.reef-shock.bad{animation:rfshock 1.5s ease-out;box-shadow:inset 0 0 140px 36px rgb(255 70 70 / .6)}
+.reef-shock.good{animation:rfshock 1.5s ease-out;box-shadow:inset 0 0 140px 36px rgb(90 240 170 / .55)}
+@keyframes rfshock{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+.reef.snap *{transition:none!important}
 .dchain{display:flex;flex-direction:column;justify-content:space-between}
 .dt{display:grid;grid-template-columns:92px 1fr;grid-template-rows:1fr 12px;column-gap:16px;row-gap:8px;align-items:center;background:var(--p-navy-700);border-radius:16px;padding:11px 18px;box-shadow:inset 0 0 0 3px transparent;transition:box-shadow .4s;transform-origin:bottom left}
 .dt svg{grid-row:1 / 3;width:92px;height:54px}
@@ -517,8 +558,10 @@ body.print #jump,body.print #jumpBtn{display:none!important}
 .dt.bad .tr{color:#FF8A8A;font-weight:var(--fw-bold)}
 .dt.bad .bar i{background:#FF8A8A}
 .dt.good .tr{color:#7EE2A8}
-.dt.tip{animation:dtip .75s cubic-bezier(.3,1.4,.5,1)}
-@keyframes dtip{30%{transform:rotate(-6deg) translateX(12px)}}
+.dt.tip{animation:dtip .9s cubic-bezier(.3,1.3,.5,1)}
+@keyframes dtip{0%{transform:none}22%{transform:rotate(-7deg) translateX(16px)}48%{transform:rotate(2.5deg) translateX(-4px)}70%{transform:rotate(-1deg)}100%{transform:none}}
+.dt.tip.bad{animation:dtip .9s cubic-bezier(.3,1.3,.5,1),dglow 1.2s ease-out}
+@keyframes dglow{0%,100%{background:var(--p-navy-700)}25%{background:#5A2A3A}}
 .dar{text-align:center;font-size:26px;line-height:1;color:var(--text-2);transition:color .3s,transform .3s}
 .dar.on{color:var(--highlight);transform:scale(1.5)}
 .reefctl{display:flex;align-items:center;gap:16px;margin-top:22px}
@@ -527,9 +570,10 @@ body.print #jump,body.print #jumpBtn{display:none!important}
 .reefctl .btn{font-size:22px;padding:12px 20px}
 .reefctl .btn.on{background:var(--highlight);color:var(--p-ink);box-shadow:none}
 .reefctl .stat{margin-left:auto;font-size:22px;line-height:1.3;background:var(--p-navy-700);border-radius:14px;padding:10px 20px}
-html.noanim .dt.tip,html.noanim .rf-noisefx .z{animation:none}
-html.noanim .rf-fish,html.noanim .rf-coral,html.noanim .rf-algae,html.noanim .rf-net,html.noanim .rf-noisefx,html.noanim .dt .bar i{transition:none}
-.rf-net,.rf-noisefx{opacity:0}
+html.noanim .dt.tip,html.noanim .rf-noisefx .z,html.noanim .rf-ray,html.noanim .rf-wave,html.noanim .rf-sway,html.noanim .rf-anem,html.noanim .rf-clown,html.noanim .rf-wd,html.noanim .rf-netsw,html.noanim .rf-bob,html.noanim .rf-pw,html.noanim .reef-shock,html.noanim .rf-dazed text{animation:none}
+html.noanim .rf-cp,html.noanim .rf-gr,html.noanim .rf-gb,html.noanim .rf-net,html.noanim .rf-netin,html.noanim .rf-tr,html.noanim .rf-noisefx,html.noanim .rf-ship,html.noanim .dt .bar i{transition:none}
+html.noanim .rf-pw{opacity:0}
+body.print .reef *{transition:none!important;animation:none!important}
 /* slide 2: 5 nhân vật luật biển (SVG tự vẽ, chuyển động khi hiện) */
 .rules .rule{padding:0 0 26px;overflow:hidden;min-height:0}
 .rule .art{display:block;height:230px;background:var(--art-bg)}
@@ -706,6 +750,13 @@ html.noanim .rule .cd,body.print .rule .cd{opacity:0!important}
 .qz-dur button.on{background:var(--brand);color:#fff}
 .qz-go{margin-top:24px;font-size:30px;font-weight:var(--fw-bold)}
 .qz-backup{display:inline-block;margin-top:14px;font-size:22px;color:var(--text-2)}
+/* 01/12: đồng hồ vòng to 15 giây — tự chạy khi ENTER! hiện, hết giờ tự lật đáp án */
+.qz-clock{position:absolute;left:50%;bottom:30px;margin-left:-115px;z-index:6;background:radial-gradient(circle,#1B2A5C,#0B1433 72%);
+  box-shadow:0 12px 34px rgb(0 0 0 / .4);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+.qz.tm .qz-clock{opacity:1;visibility:visible;transition:opacity .3s}
+.qz-clock small{color:var(--p-ice)}
+.qz-clock.pause .anc-arc{stroke:var(--p-ice)}
+.qz-clock.pause small{visibility:visible}
 /* đếm 3·2·1 */
 .qz-cd{position:absolute;inset:0;z-index:5;display:grid;place-items:center;pointer-events:none;background:rgb(5 10 25 / .55);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
 .qz-cd.on{opacity:1;visibility:visible;transition:opacity .2s}
@@ -891,7 +942,7 @@ body.print #bgmBtn{display:none!important}
     <p class="lead cv-l1" style="margin-top:28px">Đại chiến siêu năng lực đại dương</p>
     <p class="muted cv-l2" style="margin-top:18px">Ai mới thật sự làm chủ biển khơi?</p>
   </div>
-  <aside class="notes">Mở đúng giờ. Chia sẻ TAB Chrome và bật "Chia sẻ âm thanh của tab". Bấm F để toàn màn hình, P để mở cửa sổ ghi chú riêng cho chú (học sinh không thấy nếu chú chỉ chia sẻ tab deck). Mạng chậm, hình giật trên Meet thì bấm H để tắt hiệu ứng chuyển slide (bấm H lần nữa để bật lại). <b>KHAI CUỘC:</b> khi cả lớp đã vào đủ, bấm → một lần ở bìa để chạy màn "VS" (có tiếng nổ), bấm → lần nữa mới sang slide 2. Muốn chạy lại thì bấm ← rồi →. Phím M tắt/bật riêng âm thanh hiệu ứng. <b>Nhạc nền</b> ("Beneath the Sunlit Tide") tự chạy nhỏ từ lần bấm phím đầu tiên; phím B hoặc nút 🎵 góc dưới trái để tắt/bật. Nhạc tự dừng khi phát video và tự nhỏ lại khi bấm ▶ Huýt sáo / Click / Lụp bụp.</aside>
+  <aside class="notes">Mở đúng giờ. <b>Zoom:</b> Chia sẻ màn hình → chọn <u>cửa sổ Chrome</u> đang mở deck (không chọn cả màn hình) → tích <b>"Share sound"</b> (bắt buộc, không có thì các con không nghe video, nhạc, tim đập, sonar, tiếng tàu, tích tắc đồng hồ) và <b>"Optimize for video clip"</b>. Bấm F để toàn màn hình, P để mở cửa sổ ghi chú riêng cho chú (cửa sổ ghi chú là cửa sổ khác nên học sinh không thấy). Mạng chậm, hình giật trên Zoom thì bấm H để tắt hiệu ứng chuyển slide (bấm H lần nữa để bật lại). <b>KHAI CUỘC:</b> khi cả lớp đã vào đủ, bấm → một lần ở bìa để chạy màn "VS" (có tiếng nổ), bấm → lần nữa mới sang slide 2. Muốn chạy lại thì bấm ← rồi →. Phím M tắt/bật riêng âm thanh hiệu ứng. <b>Nhạc nền</b> ("Beneath the Sunlit Tide") tự chạy nhỏ từ lần bấm phím đầu tiên; phím B hoặc nút 🎵 góc dưới trái để tắt/bật. Nhạc tự dừng khi phát video và tự nhỏ lại khi bấm ▶ Huýt sáo / Click / Lụp bụp.</aside>
 </section>
 
 <!-- ================= 2. 5 LUẬT BIỂN ================= -->
@@ -1005,15 +1056,15 @@ body.print #bgmBtn{display:none!important}
   <header class="sh"><span class="tag">Khởi động · Chia phe công bằng</span><h1>Con thuộc phe nào? Xem tháng sinh!</h1></header>
   <div class="grid2">
     <div class="team s"><img src="images/mascot-shark-v2.png" alt="Linh vật phe Cá Mập" style="view-transition-name:m-shark;width:300px">
-      <div><p class="sm b t-shark">Sinh tháng 1 → 6</p><h2>TEAM<br>CÁ MẬP</h2><p class="sm" style="margin-top:10px">Bậc thầy cảm biến · gõ 🦈</p></div></div>
+      <div><p class="sm b t-shark">Sinh tháng 1 → 6</p><h2>TEAM<br>CÁ MẬP</h2><p class="sm" style="margin-top:10px">Bậc thầy cảm biến<br>Tên Zoom: <b style="white-space:nowrap">🦈 Tên con</b></p></div></div>
     <div class="team d"><img src="images/mascot-dolphin-v2.png" alt="Linh vật phe Cá Heo" style="view-transition-name:m-dolphin;width:250px">
-      <div><p class="sm b t-dolphin">Sinh tháng 7 → 12</p><h2>TEAM<br>CÁ HEO</h2><p class="sm" style="margin-top:10px">Bậc thầy sóng âm · gõ 🐬</p></div></div>
+      <div><p class="sm b t-dolphin">Sinh tháng 7 → 12</p><h2>TEAM<br>CÁ HEO</h2><p class="sm" style="margin-top:10px">Bậc thầy sóng âm<br>Tên Zoom: <b style="white-space:nowrap">🐬 Tên con</b></p></div></div>
   </div>
   <div class="grid2" style="margin-top:40px">
     <div class="card"><p class="lead">⭐ Tỷ số siêu năng lực</p><p class="sm muted" style="margin-top:8px">Sau mỗi vòng, chú chấm xem siêu năng lực nào thắng.</p></div>
-    <div class="card"><p class="lead">🏆 Điểm phe</p><p class="sm muted" style="margin-top:8px">Các con trả lời đúng trong game → cộng điểm cho phe mình.</p></div>
+    <div class="card"><p class="lead">🏆 Điểm phe</p><p class="sm muted" style="margin-top:8px">Mỗi câu quiz, chú rút thăm 1 bạn trả lời đúng → <b>+1 cho phe</b> của bạn ấy.</p></div>
   </div>
-  <aside class="notes">Chia theo tháng sinh để hai phe gần bằng nhau. Nói rõ có 2 bảng điểm riêng: Tỷ số siêu năng lực (câu chuyện của chú, cuối cùng hoà 3–3) và Điểm phe (học sinh ghi trong game).</aside>
+  <aside class="notes">Chia theo tháng sinh để hai phe gần bằng nhau. <b>Zoom:</b> nhờ các con đổi tên thêm biểu tượng phe ở đầu (vd. "🦈 Na", "🐬 Bin"): bấm <u>Người tham gia</u> → rê vào tên mình → <u>Thêm</u> → <u>Đổi tên</u>. Bạn nào không đổi được (máy tính bảng, bé nhỏ) thì trợ giảng đổi giúp. Trước buổi học bật "Cho phép người tham gia tự đổi tên" trong cài đặt Zoom. Biểu tượng ở tên là để trợ giảng biết bạn trả lời đúng thuộc phe nào khi cộng điểm quiz. Nói rõ có 2 bảng điểm riêng: Tỷ số siêu năng lực (câu chuyện của chú, cuối cùng hoà 3–3) và Điểm phe (học sinh ghi trong game).</aside>
 </section>
 
 <!-- ================= 4. KHỞI ĐỘNG (chơi ngay trong deck) ================= -->
@@ -1261,13 +1312,16 @@ body.print #bgmBtn{display:none!important}
   <!-- thanh điều khiển chung cho 6 câu -->
   <div class="qz-bar noprint">
     <span class="inst qz-inst"></span>
-    <button class="btn ghost timer" type="button" data-sec="35">⏱ 35 giây</button>
     <span class="qz-hint"></span>
     <span class="qz-pts"><button class="btn shark" type="button" data-team="shark">+1 🦈</button><b class="t-shark-l" data-pts="shark">0</b><i>–</i><b class="t-dolphin-l" data-pts="dolphin">0</b><button class="btn dolphin" type="button" data-team="dolphin">+1 🐬</button></span>
   </div>
+  <button class="anc-timer qz-clock noprint" type="button" data-sec="15" aria-label="Đồng hồ 15 giây: tự chạy khi ENTER hiện, hết giờ tự lật đáp án. Bấm để tạm dừng hoặc chạy tiếp">
+    <svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="96" class="anc-track"/><circle cx="110" cy="110" r="96" class="anc-arc" transform="rotate(-90 110 110)"/></svg>
+    <b>15</b><small>giây</small>
+  </button>
   <div class="qz-cd" aria-hidden="true"><b></b></div>
   <span class="qz-max" data-step="24" hidden></span>
-  <aside class="notes">Màn đầu: đọc luật, chọn 90 phút (6 câu) hoặc 60 phút (4 câu: 1, 3, 4, 6). Mỗi câu bấm → 4 lần: (1) đọc câu, con gõ sẵn; (2) màn hình đếm 3·2·1 → Enter; (3) lật đáp án: thẻ đúng sáng lên, có pháo giấy; (4) Sự thật bất ngờ. Nút ⏱ 35 giây nếu cần giữ nhịp. Chọn ngẫu nhiên 1 bạn đúng rồi bấm +1 cho phe của bạn đó (điểm lưu chung với game và slide Bảng điểm). Câu 2: chỉ vào hình đuôi đang vẫy. Câu 6: hỏi lại "vì sao tên là cá voi mà lại là cá heo?".</aside>
+  <aside class="notes">Màn đầu: đọc luật, chọn 90 phút (6 câu) hoặc 60 phút (4 câu: 1, 3, 4, 6). Mỗi câu bấm → 4 lần: (1) đọc câu, con gõ sẵn; (2) màn hình đếm 3·2·1 → Enter; (3) lật đáp án: thẻ đúng sáng lên, có pháo giấy; (4) Sự thật bất ngờ. Đồng hồ vòng 15 giây ở giữa đáy tự chạy khi chữ ENTER! hiện; hết giờ nghe “ting” rồi tự lật đáp án, chú không cần bấm. Muốn lật sớm thì bấm →; muốn chờ thêm thì bấm vào đồng hồ để tạm dừng, bấm lần nữa chạy tiếp. Trợ giảng rút thăm 1 bạn đúng trong chat, nhìn 🦈/🐬 ở đầu tên Zoom rồi chú bấm +1 cho phe của bạn đó (điểm lưu chung với game và slide Bảng điểm). Câu 2: chỉ vào hình đuôi đang vẫy. Câu 6: hỏi lại "vì sao tên là cá voi mà lại là cá heo?".</aside>
 </section>
 
 <!-- ================= 5. HIỆP 0 ================= -->
@@ -1376,6 +1430,35 @@ body.print #bgmBtn{display:none!important}
   </div>
   <div class="score step" data-step="5"><span>⭐ Tỷ số siêu năng lực</span><b class="t-shark">🦈 1</b><span>–</span><b class="t-dolphin">1 🐬</b></div>
   <aside class="notes">Ô C: kể thêm cá mập từng cắn cáp ngầm dưới biển — người ta NGHI là do điện trường quanh cáp. Chốt 1–1: cá mập giỏi cảm biến thụ động (tàng hình, không phát tín hiệu); cá heo giỏi sonar chủ động (nhìn được hình dạng, không bị kim loại lừa).</aside>
+</section>
+
+<!-- ================= 9b. BRAIN BREAK (01/12: dời lên sau Mini-Game B cho 3 quãng học đều ~30 phút) ================= -->
+<section class="slide theme-dark ocean bb" data-title="Brain Break" data-fx="pose" data-bubbles="14">
+  <header class="bb-head">
+    <span class="anc-tag">🧘 Nghỉ giải lao · 4 phút</span>
+    <h1 class="anc-h bb-h">📸 Tạo dáng <em>cổ vũ phe mình!</em></h1>
+  </header>
+  <div class="bb-stage">
+    <figure class="bb-pose s">
+      <div class="bb-bub"><img src="images/pose-shark.jpg" alt="Dáng chắp tay trên đầu làm vây cá mập"></div>
+      <figcaption><b>🦈 Team Cá Mập</b><span>Chắp 2 tay trên đầu<br>làm <u>vây lưng</u></span></figcaption>
+    </figure>
+    <div class="bb-mid">
+      <button class="anc-timer bb-timer noprint" type="button" data-sec="10" aria-label="Bấm để đếm 10 giây rồi chụp, bấm lần nữa để dừng">
+        <svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="96" class="anc-track"/><circle cx="110" cy="110" r="96" class="anc-arc" transform="rotate(-90 110 110)"/></svg>
+        <b>10</b><small>giây · bấm ▶</small>
+      </button>
+      <span class="bb-vs">VS</span>
+    </div>
+    <figure class="bb-pose d">
+      <div class="bb-bub"><img src="images/pose-dolphin.jpg" alt="Dáng uốn tay như cá heo nhảy sóng"></div>
+      <figcaption><b>🐬 Team Cá Heo</b><span>Uốn 2 tay như<br><u>cá heo nhảy sóng</u></span></figcaption>
+    </figure>
+  </div>
+  <p class="bb-note">🔒 Bật camera là <b>tuỳ ý</b>. Ảnh chỉ gửi phụ huynh khi đã đồng ý, tên được làm mờ.</p>
+  <div class="bb-flash" aria-hidden="true"></div>
+  <div class="anc-cd bb-cd" aria-live="assertive"><b></b></div>
+  <aside class="notes">Vị trí mới (01/12): ngay sau Mini-Game B, khoảng phút 0:29, để 3 quãng học dài đều ~30 phút (Duỗi vây vẫn ở khoảng 1:02). Vào slide: 2 bong bóng tạo dáng bật vào từ hai bên. Bấm vòng tròn giữa để đếm 10 giây (5 giây cuối tích tắc, 3 giây cuối hiện số to 3·2·1), hết giờ: chớp đèn như máy ảnh + "📸 TÁCH!" + pháo giấy — trợ giảng chụp màn hình đúng lúc này. <b>Zoom:</b> trợ giảng chuyển <u>Gallery view</u> (Xem thư viện) và bật "Ẩn người tham gia không có video" trước khi đếm, để ảnh chỉ có các bạn bật cam. Chỉ chụp nếu danh sách phụ huynh đã đồng ý; làm mờ tên trước khi gửi nhóm. Bấm vòng tròn lần nữa để dừng; bấm vào màn đếm để tắt.</aside>
 </section>
 
 <!-- ================= 10. VÒNG 2 ================= -->
@@ -1534,35 +1617,6 @@ body.print #bgmBtn{display:none!important}
   <aside class="notes">Thứ tự bấm: cá mập hiện trước → (1) Bonus 2025 → (2) cột cá heo trượt vào → (3) tỷ số. Nối môi trường: tiếng ồn tàu thuyền làm cá heo khó nghe tên nhau, cá heo con dễ lạc mẹ. Cá heo gỡ hoà 2–2.</aside>
 </section>
 
-<!-- ================= 14. BRAIN BREAK ================= -->
-<section class="slide theme-dark ocean bb" data-title="Brain Break" data-fx="pose" data-bubbles="14">
-  <header class="bb-head">
-    <span class="anc-tag">🧘 Nghỉ giải lao · 4 phút</span>
-    <h1 class="anc-h bb-h">📸 Tạo dáng <em>cổ vũ phe mình!</em></h1>
-  </header>
-  <div class="bb-stage">
-    <figure class="bb-pose s">
-      <div class="bb-bub"><img src="images/pose-shark.jpg" alt="Dáng chắp tay trên đầu làm vây cá mập"></div>
-      <figcaption><b>🦈 Team Cá Mập</b><span>Chắp 2 tay trên đầu<br>làm <u>vây lưng</u></span></figcaption>
-    </figure>
-    <div class="bb-mid">
-      <button class="anc-timer bb-timer noprint" type="button" data-sec="10" aria-label="Bấm để đếm 10 giây rồi chụp, bấm lần nữa để dừng">
-        <svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="96" class="anc-track"/><circle cx="110" cy="110" r="96" class="anc-arc" transform="rotate(-90 110 110)"/></svg>
-        <b>10</b><small>giây · bấm ▶</small>
-      </button>
-      <span class="bb-vs">VS</span>
-    </div>
-    <figure class="bb-pose d">
-      <div class="bb-bub"><img src="images/pose-dolphin.jpg" alt="Dáng uốn tay như cá heo nhảy sóng"></div>
-      <figcaption><b>🐬 Team Cá Heo</b><span>Uốn 2 tay như<br><u>cá heo nhảy sóng</u></span></figcaption>
-    </figure>
-  </div>
-  <p class="bb-note">🔒 Bật camera là <b>tuỳ ý</b>. Ảnh chỉ gửi phụ huynh khi đã đồng ý, tên được làm mờ.</p>
-  <div class="bb-flash" aria-hidden="true"></div>
-  <div class="anc-cd bb-cd" aria-live="assertive"><b></b></div>
-  <aside class="notes">Vào slide: 2 bong bóng tạo dáng bật vào từ hai bên. Bấm vòng tròn giữa để đếm 10 giây (5 giây cuối tích tắc, 3 giây cuối hiện số to 3·2·1), hết giờ: chớp đèn như máy ảnh + "📸 TÁCH!" + pháo giấy — trợ giảng chụp màn hình đúng lúc này. Chỉ chụp nếu danh sách phụ huynh đã đồng ý; làm mờ tên trước khi gửi nhóm. Bấm vòng tròn lần nữa để dừng; bấm vào màn đếm để tắt.</aside>
-</section>
-
 <!-- ================= 15. VÒNG 4A ================= -->
 <section class="slide theme-dark ocean" data-title="Vòng 4A: Răng & Da" data-tr="zoom">
   <header class="sh"><span class="tag">Vòng 4 · Phần cứng của Cá Mập</span><h1>Răng băng chuyền &amp; da vảy răng</h1></header>
@@ -1677,72 +1731,156 @@ body.print #bgmBtn{display:none!important}
       <div class="reef-scene">
         <svg class="reef-svg" viewBox="0 0 1150 610" role="img" aria-label="Mô hình rạn san hô: cá mập, cá săn mồi bậc trung, cá ăn tảo, tảo, san hô và cá heo">
           <defs>
-            <linearGradient id="rfWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12557F"/><stop offset=".55" stop-color="#0A3152"/><stop offset="1" stop-color="#061C33"/></linearGradient>
+            <linearGradient id="rfWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A6E9C"/><stop offset=".45" stop-color="#0D4470"/><stop offset="1" stop-color="#061C33"/></linearGradient>
+            <radialGradient id="rfGlow" cx=".5" cy="0" r=".8"><stop offset="0" stop-color="#8FE6FF" stop-opacity=".32"/><stop offset="1" stop-color="#8FE6FF" stop-opacity="0"/></radialGradient>
+            <linearGradient id="rfRay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6F8FF" stop-opacity=".3"/><stop offset=".65" stop-color="#E6F8FF" stop-opacity=".07"/><stop offset="1" stop-color="#E6F8FF" stop-opacity="0"/></linearGradient>
+            <linearGradient id="rfSand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9A072"/><stop offset="1" stop-color="#6B5838"/></linearGradient>
+            <linearGradient id="gSh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#56708C"/><stop offset=".6" stop-color="#8EA9C3"/><stop offset="1" stop-color="#B7CADB"/></linearGradient>
+            <linearGradient id="gMid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7976A"/><stop offset="1" stop-color="#D4533A"/></linearGradient>
+            <linearGradient id="gHerb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2A9FD6"/><stop offset="1" stop-color="#3BD8BC"/></linearGradient>
+            <linearGradient id="cBrain" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#C9771F"/><stop offset="1" stop-color="#FFC56E"/></linearGradient>
+            <linearGradient id="cRose" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#B0507F"/><stop offset="1" stop-color="#F7B6D3"/></linearGradient>
+            <linearGradient id="cTube" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#D0661A"/><stop offset="1" stop-color="#FFB861"/></linearGradient>
             <g id="rf-shark">
-              <path d="M-80 0C-50-22 20-26 62-12C76-8 88-3 94 2C84 8 70 12 56 14C20 22-46 20-80 0Z" fill="#8FA9C4"/>
-              <path d="M-60 6C-20 18 30 18 60 10C40 20-20 22-60 6Z" fill="#E6EEF5"/>
-              <path d="M-6-20L14-46L24-18Z" fill="#7A93AE"/>
-              <path d="M-76 0L-100-30L-92 0L-100 26Z" fill="#7A93AE"/>
-              <path d="M18 10L6 34L34 12Z" fill="#7A93AE"/>
-              <path d="M42-7v12M48-8v12M54-8v11" stroke="#5F7894" stroke-width="2.5" stroke-linecap="round"/>
-              <circle cx="66" cy="-4" r="3.2" fill="#0B1424"/>
+              <g class="tl" data-p="-70"><path d="M-70-2C-80-10-92-26-105-38C-100-20-97-8-95 0C-98 8-102 18-107 27C-92 18-80 8-70 2Z" fill="#6A86A4"/></g>
+              <path d="M-52-9L-46-17L-41-7Z" fill="#6A86A4"/>
+              <path d="M-74 0C-50-22 10-28 56-16C74-11 88-5 96 1C88 7 74 11 58 13C18 21-44 18-74 0Z" fill="url(#gSh)"/>
+              <path d="M-56 6C-20 16 30 17 62 10C40 20-20 22-56 6Z" fill="#EEF4F9"/>
+              <path d="M-8-21C0-34 8-44 16-50C18-38 22-28 28-19Z" fill="#6A86A4"/>
+              <path d="M14-50L16-44L19-46Z" fill="#26313F"/>
+              <path d="M16 10C10 22 2 32-6 38C10 34 26 24 34 13Z" fill="#7190AE"/>
+              <path d="M40-8q-3 8 0 15M46-9q-3 8 0 15M52-9q-3 8 0 14" stroke="#4E6884" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <path d="M74 6Q82 8 90 5" stroke="#4E6884" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+              <circle cx="70" cy="-4" r="3.4" fill="#0B1424"/><circle cx="71.2" cy="-5.2" r="1.1" fill="#fff"/>
             </g>
             <g id="rf-mid">
-              <path d="M-46 0C-30-20 20-24 44-6C50-2 50 2 44 6C20 24-30 20-46 0Z" fill="#E86F4A"/>
-              <path d="M-42 0L-62-18L-58 0L-62 18Z" fill="#C9543A"/>
-              <path d="M-14-16C0-28 18-24 26-14Z" fill="#C9543A"/>
-              <circle cx="-12" cy="2" r="3" fill="#F7B08F"/><circle cx="4" cy="-7" r="2.6" fill="#F7B08F"/><circle cx="10" cy="8" r="2.6" fill="#F7B08F"/>
-              <circle cx="30" cy="-4" r="3.2" fill="#1A0F0A"/>
+              <g class="tl" data-p="-40"><path d="M-40 0C-48-8-56-16-64-20C-60-8-60 8-64 20C-56 16-48 8-40 0Z" fill="#C14E33"/></g>
+              <path d="M-22-16C-10-30 12-28 24-14Z" fill="#C14E33"/>
+              <path d="M-44 0C-30-21 18-25 42-8C49-3 50 2 44 7C20 24-30 20-44 0Z" fill="url(#gMid)"/>
+              <circle cx="-14" cy="2" r="3" fill="#FFC6A6"/><circle cx="2" cy="-8" r="2.6" fill="#FFC6A6"/><circle cx="8" cy="8" r="2.6" fill="#FFC6A6"/><circle cx="-26" cy="-4" r="2.2" fill="#FFC6A6"/><circle cx="18" cy="0" r="2.2" fill="#FFC6A6"/>
+              <path d="M4 4C-2 10-8 14-14 15C-7 8-1 4 4 4Z" fill="#F7A784"/>
+              <path d="M42 4q-5 2-9 1" stroke="#8C2F1E" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+              <circle cx="30" cy="-4" r="4.6" fill="#FFE2D0"/><circle cx="30" cy="-4" r="3.2" fill="#1A0F0A"/><circle cx="31" cy="-5" r="1" fill="#fff"/>
             </g>
             <g id="rf-herb">
-              <path d="M-26 0C-16-13 14-15 26-3C29 0 29 2 26 4C14 15-16 13-26 0Z" fill="#35C9B5"/>
-              <path d="M-24 0L-38-11L-35 0L-38 11Z" fill="#2A9FD6"/>
-              <path d="M14-9C22-6 26-2 27 1L18 3Z" fill="#2A9FD6"/>
-              <circle cx="18" cy="-3" r="2.3" fill="#05332C"/>
+              <g class="tl" data-p="-22"><path d="M-22 0C-28-6-34-11-40-13C-37-4-37 4-40 13C-34 11-28 6-22 0Z" fill="#FF8FB8"/></g>
+              <path d="M-12-11C-2-18 10-17 16-10Z" fill="#FF8FB8" opacity=".9"/>
+              <path d="M-26 0C-16-14 12-16 24-5C28-1 28 2 24 5C12 16-16 14-26 0Z" fill="url(#gHerb)"/>
+              <path d="M-9-10q-3 10 0 20M1-11q-3 11 0 22" stroke="#fff" stroke-opacity=".35" stroke-width="2" fill="none"/>
+              <path d="M22-3C26-2 28 0 28 1C27 3 25 4 22 4Z" fill="#E9F7F2"/>
+              <circle cx="17" cy="-3" r="2.4" fill="#05332C"/><circle cx="17.8" cy="-3.8" r=".8" fill="#fff"/>
             </g>
+            <linearGradient id="gDol" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3F77A0"/><stop offset=".5" stop-color="#6FA8CF"/><stop offset="1" stop-color="#8DBEDD"/></linearGradient>
+            <linearGradient id="gDolF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5B93BA"/><stop offset="1" stop-color="#3E7398"/></linearGradient>
             <g id="rf-dol">
-              <path d="M-56 0C-64-2-74-3-84-2.5C-79-0.5-79 1.5-84 3.5C-74 5-64 4.5-56 3Z" fill="#5B93BA"/>
-              <path d="M18-20C10-28 0-36-14-40C-8-32-6-26-4-19Z" fill="#5B93BA"/>
-              <path d="M-62-1C-40-14-14-21 8-21C28-21 42-17 50-11C55-7 58-4 64-3L80 0C80 2 78 4 74 4L62 6C54 10 44 14 30 17C6 22-36 16-62 4Z" fill="#6FA8CF"/>
-              <path d="M-34 11C-4 18 28 15 50 8C58 5 66 5 74 4L62 6C54 10 44 14 30 17C8 21-16 19-34 11Z" fill="#DCEBF5"/>
-              <path d="M36 13C30 20 22 26 12 31C17 23 21 17 25 14Z" fill="#5B93BA"/>
-              <path d="M78 2C70 4 60 5 52 3" fill="none" stroke="#3E7398" stroke-width="1.6" stroke-linecap="round"/>
-              <ellipse cx="30" cy="-19.6" rx="2.4" ry="1.1" fill="#2E5F80"/>
-              <circle cx="49" cy="-3" r="3" fill="#0B1424"/>
+              <g class="tl" data-p="-56">
+                <path d="M-56 1C-63 3-70 6-77 10.5C-81 13-86 13-89 11C-85 8.5-80 4-74 0.5Z" fill="#3E7398"/>
+                <path d="M-55-1.2C-62-3.5-70-7.5-78-12.5C-83-15.5-89-15-92-12.5C-88-8.5-82-3.2-74 0.8C-67 1.8-61 1.6-55 1Z" fill="url(#gDolF)"/>
+              </g>
+              <path d="M14-21C10-30 2-40-14-46C-10-37-9-28-8-19.5Z" fill="url(#gDolF)"/>
+              <path d="M-58-1C-46-5-30-14-8-19C12-23 32-23 44-19C52-16 58-12 61-8C63-5 64.5-4 67-3.6L80-2C84-1.5 84 2.2 80 2.7L68 4.6C62 9 52 14 38 17C16 21-14 19-34 12C-46 7-52 4-58 1Z" fill="url(#gDol)"/>
+              <path d="M-36 10.5C-14 16.5 14 18 36 13.6C48 11 58 7.5 66 4.8L68 4.6C62 9 52 14 38 17C16 21-14 19-34 12Z" fill="#E6F1F9"/>
+              <path d="M-20-12C0-18 24-20 40-16.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".18"/>
+              <path d="M38 12C32 19.5 22 26.5 9 31.5C13 23.5 19 17 25 13Z" fill="url(#gDolF)"/>
+              <path d="M80.6 1.3C74 3.2 67 4 61.4 2.4C60 2 59 1.2 58.4 0.2" fill="none" stroke="#2E5F80" stroke-width="1.7" stroke-linecap="round"/>
+              <path d="M28-22.6q2.4-1.3 4.8 0" fill="none" stroke="#2E5F80" stroke-width="1.6" stroke-linecap="round"/>
+              <circle cx="52.5" cy="-5" r="3.2" fill="#0B1424"/><circle cx="53.7" cy="-6.2" r="1.1" fill="#fff"/>
+              <path d="M49-9.6q3.5-1.8 7 0" fill="none" stroke="#2E5F80" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
             </g>
           </defs>
           <rect width="1150" height="610" fill="url(#rfWater)"/>
-          <g fill="#fff" opacity=".07"><polygon points="180,0 260,0 420,610 300,610"/><polygon points="520,0 580,0 700,610 610,610"/><polygon points="860,0 900,0 1010,610 950,610"/></g>
-          <path d="M0 46Q40 36 80 46T160 46T240 46T320 46T400 46T480 46T560 46T640 46T720 46T800 46T880 46T960 46T1040 46T1120 46T1200 46" fill="none" stroke="#7FD3F2" stroke-opacity=".55" stroke-width="3"/>
-          <path d="M0 562Q150 540 300 556T600 552T900 556T1200 550V610H0Z" fill="#7C6A4A"/>
-          <g class="rf-coral">
-            <path d="M90 588V520M90 545L60 505L50 478M90 532L122 498L132 470M60 505L74 480M122 498L108 474" stroke="#FF7A9A" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <ellipse cx="232" cy="572" rx="72" ry="42" fill="#F2A541"/>
-            <path d="M176 562q12-14 24 0t24 0t24 0t24 0M186 582q12-12 24 0t24 0t24 0t24 0" stroke="#C9771F" stroke-width="4" fill="none" stroke-linecap="round"/>
-            <path d="M380 588V540M380 560L340 490L330 466M380 555L360 470M380 552L400 468M380 558L425 488L440 466" stroke="#B48CF0" stroke-width="7" stroke-linecap="round" fill="none"/>
-            <path d="M520 590V540M458 540H582" stroke="#6FD3B0" stroke-width="16" stroke-linecap="round"/>
-            <circle cx="478" cy="528" r="8" fill="#6FD3B0"/><circle cx="520" cy="526" r="8" fill="#6FD3B0"/><circle cx="562" cy="528" r="8" fill="#6FD3B0"/>
-            <rect x="630" y="500" width="26" height="88" rx="12" fill="#FF9F43"/><rect x="662" y="468" width="28" height="120" rx="13" fill="#FF9F43"/><rect x="696" y="516" width="24" height="72" rx="11" fill="#FF9F43"/>
-            <ellipse cx="643" cy="504" rx="9" ry="4" fill="#B5651D"/><ellipse cx="676" cy="472" rx="10" ry="4" fill="#B5651D"/><ellipse cx="708" cy="520" rx="8" ry="4" fill="#B5651D"/>
-            <path d="M808 588V528M808 552L780 512L772 488M808 540L838 506L846 480M780 512L794 490M838 506L826 484" stroke="#FFD166" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-            <ellipse cx="948" cy="574" rx="66" ry="38" fill="#E58FB7"/>
-            <path d="M896 566q11-13 22 0t22 0t22 0t22 0M904 584q11-11 22 0t22 0t22 0t22 0" stroke="#B85A87" stroke-width="4" fill="none" stroke-linecap="round"/>
-            <path d="M1072 588V544M1072 562L1036 496M1072 556L1058 476M1072 554L1090 474M1072 560L1110 494" stroke="#FF6B6B" stroke-width="7" stroke-linecap="round" fill="none"/>
-            <circle cx="300" cy="590" r="14" fill="#F6C1D8"/><circle cx="590" cy="592" r="12" fill="#9BE7FF"/><circle cx="870" cy="592" r="13" fill="#C7F0A8"/><circle cx="1010" cy="594" r="11" fill="#FFC6A8"/>
+          <ellipse cx="575" cy="0" rx="720" ry="280" fill="url(#rfGlow)"/>
+          <g class="rf-rays">
+            <polygon class="rf-ray" points="150,0 250,0 430,600 260,600" fill="url(#rfRay)" style="--d:9s;--dl:-2s"/>
+            <polygon class="rf-ray" points="470,0 540,0 680,600 560,600" fill="url(#rfRay)" style="--d:11s;--dl:-5s"/>
+            <polygon class="rf-ray" points="760,0 800,0 900,600 830,600" fill="url(#rfRay)" style="--d:8s;--dl:-1s"/>
+            <polygon class="rf-ray" points="960,0 1030,0 1150,600 1040,600" fill="url(#rfRay)" style="--d:12s;--dl:-7s"/>
           </g>
+          <path class="rf-wave" d="M-80 46Q-60 39 -40 46T0 46T40 46T80 46T120 46T160 46T200 46T240 46T280 46T320 46T360 46T400 46T440 46T480 46T520 46T560 46T600 46T640 46T680 46T720 46T760 46T800 46T840 46T880 46T920 46T960 46T1000 46T1040 46T1080 46T1120 46T1160 46T1200 46T1240 46T1280 46" fill="none" stroke="#9BE3FA" stroke-opacity=".55" stroke-width="3"/>
+          <path class="rf-wave w2" d="M-80 60Q-60 56 -40 60T0 60T40 60T80 60T120 60T160 60T200 60T240 60T280 60T320 60T360 60T400 60T440 60T480 60T520 60T560 60T600 60T640 60T680 60T720 60T760 60T800 60T840 60T880 60T920 60T960 60T1000 60T1040 60T1080 60T1120 60T1160 60T1200 60T1240 60T1280 60" fill="none" stroke="#9BE3FA" stroke-opacity=".22" stroke-width="2"/>
+          <g class="rf-snow"></g>
+          <path d="M0 520C60 470 110 500 160 480C220 455 260 500 320 486C390 468 430 440 500 470C560 495 620 460 690 476C760 492 800 450 870 468C940 486 990 456 1060 472C1100 482 1130 470 1150 476V610H0Z" fill="#0B3A5A" opacity=".75"/>
+          <path d="M0 540C80 512 140 532 210 520C290 506 340 536 420 524C500 512 560 530 640 520C720 510 780 534 860 522C940 510 1010 532 1080 520C1110 516 1135 520 1150 522V610H0Z" fill="#0F4A63" opacity=".6"/>
+          <path d="M0 560Q150 536 300 552T600 548T900 552T1200 546V610H0Z" fill="url(#rfSand)"/>
+          <path d="M40 574q30-8 60 0M230 596q40-9 80 0M470 580q34-8 68 0M700 598q36-9 72 0M960 582q32-8 64 0" stroke="#D9C392" stroke-opacity=".4" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <ellipse cx="160" cy="580" rx="30" ry="14" fill="#4D5966"/><ellipse cx="150" cy="576" rx="14" ry="5" fill="#66737F"/>
+          <ellipse cx="748" cy="588" rx="36" ry="15" fill="#4D5966"/><ellipse cx="736" cy="583" rx="16" ry="5" fill="#66737F"/>
+          <g class="rf-coral">
+            <g class="rf-cp" data-x="90" transform="translate(90 588)"><g class="rf-sway" style="--d:5.2s;--dl:-1s">
+              <path d="M0 0V-68M0-43L-30-83L-40-110M0-56L32-90L42-118M-30-83L-16-108M32-90L18-114" stroke="#E8577A" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <path d="M-2 0V-68M-2-43L-31-83L-41-109M-2-56L30-90L40-117M-31-83L-18-107M30-90L16-113" stroke="#FF9DB5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <circle cx="-40" cy="-110" r="6" fill="#FFD0DC"/><circle cx="42" cy="-118" r="6" fill="#FFD0DC"/><circle cx="-16" cy="-108" r="5" fill="#FFD0DC"/><circle cx="18" cy="-114" r="5" fill="#FFD0DC"/>
+            </g></g>
+            <g class="rf-cp" data-x="232" transform="translate(232 588)"><g>
+              <ellipse cx="0" cy="-16" rx="72" ry="42" fill="url(#cBrain)"/>
+              <path d="M-56-26q12-14 24 0t24 0t24 0t24 0M-46-6q12-12 24 0t24 0t24 0t24 0" stroke="#A85F17" stroke-width="4" fill="none" stroke-linecap="round"/>
+              <ellipse cx="-18" cy="-42" rx="30" ry="9" fill="#fff" opacity=".2"/>
+            </g></g>
+            <g class="rf-cp" data-x="300" transform="translate(300 590)"><g>
+              <ellipse cx="0" cy="-6" rx="24" ry="9" fill="#C2577A"/>
+              <g class="rf-anem" stroke="#FF9EBB" stroke-width="5" stroke-linecap="round" fill="none"><path d="M-20-8q-8-16-6-34M-15-9q-6-18-2-38M-10-10q-4-18 0-42M-5-10q-2-20 3-44M0-10q0-20 6-44M5-10q2-20 9-42M10-10q4-18 12-38M15-9q6-16 14-32M20-8q8-14 16-26"/></g>
+            </g></g>
+            <g class="rf-cp" data-x="380" transform="translate(380 588)"><g class="rf-sway" style="--d:4.4s;--dl:-2.4s">
+              <path d="M0 0V-48M0-28L-40-98L-50-122M0-33L-20-118M0-36L20-120M0-30L45-100L60-122" stroke="#9D78EA" stroke-width="7" stroke-linecap="round" fill="none"/>
+              <path d="M-40-98Q-10-112 20-120M-30-70Q0-84 34-82M-46-112Q-30-120-20-118M20-120Q46-118 60-122M-36-90Q4-104 45-100" stroke="#D2B8FF" stroke-width="2" opacity=".75" fill="none"/>
+            </g></g>
+            <g class="rf-cp" data-x="520" transform="translate(520 588)"><g class="rf-sway" style="--d:6s;--dl:-3s">
+              <path d="M0 2V-48M-62-48H62" stroke="#3FB892" stroke-width="16" stroke-linecap="round"/>
+              <path d="M-58-53H58" stroke="#9AF0CF" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="-42" cy="-60" r="8" fill="#6FD3B0"/><circle cx="0" cy="-62" r="8" fill="#6FD3B0"/><circle cx="42" cy="-60" r="8" fill="#6FD3B0"/>
+              <circle cx="-42" cy="-60" r="3" fill="#D8FFF2"/><circle cx="0" cy="-62" r="3" fill="#D8FFF2"/><circle cx="42" cy="-60" r="3" fill="#D8FFF2"/>
+            </g></g>
+            <g class="rf-cp" data-x="670" transform="translate(670 588)"><g>
+              <rect x="-40" y="-88" width="26" height="88" rx="12" fill="url(#cTube)"/><rect x="-8" y="-120" width="28" height="120" rx="13" fill="url(#cTube)"/><rect x="26" y="-72" width="24" height="72" rx="11" fill="url(#cTube)"/>
+              <rect x="-36" y="-80" width="5" height="72" rx="2.5" fill="#fff" opacity=".22"/><rect x="-4" y="-112" width="5" height="104" rx="2.5" fill="#fff" opacity=".22"/><rect x="30" y="-64" width="5" height="56" rx="2.5" fill="#fff" opacity=".22"/>
+              <ellipse cx="-27" cy="-84" rx="9" ry="4" fill="#8A3F0E"/><ellipse cx="6" cy="-116" rx="10" ry="4" fill="#8A3F0E"/><ellipse cx="38" cy="-68" rx="8" ry="4" fill="#8A3F0E"/>
+            </g></g>
+            <g class="rf-cp" data-x="808" transform="translate(808 588)"><g class="rf-sway" style="--d:5.6s;--dl:-.6s">
+              <path d="M0 0V-60M0-36L-28-76L-36-100M0-48L30-82L38-108M-28-76L-14-98M30-82L18-104" stroke="#F2B632" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <path d="M-2 0V-60M-2-36L-29-76L-37-99M-2-48L28-82L36-107M-29-76L-16-97M28-82L16-103" stroke="#FFE38A" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+              <circle cx="-36" cy="-100" r="5" fill="#FFF2C2"/><circle cx="38" cy="-108" r="5" fill="#FFF2C2"/><circle cx="-14" cy="-98" r="4" fill="#FFF2C2"/><circle cx="18" cy="-104" r="4" fill="#FFF2C2"/>
+            </g></g>
+            <g class="rf-cp" data-x="880" transform="translate(880 592)"><g>
+              <ellipse cx="0" cy="-6" rx="22" ry="8" fill="#7E5BC9"/>
+              <g class="rf-anem" stroke="#D7C2FF" stroke-width="4.5" stroke-linecap="round" fill="none" style="animation-delay:-1.3s"><path d="M-18-8q-8-14-6-30M-12-9q-6-16-2-34M-6-10q-3-18 1-38M0-10q0-18 5-38M6-10q3-18 9-34M12-9q6-14 13-30M18-8q8-12 15-24"/></g>
+            </g></g>
+            <g class="rf-cp" data-x="960" transform="translate(960 588)"><g>
+              <ellipse cx="0" cy="-14" rx="66" ry="38" fill="url(#cRose)"/>
+              <path d="M-52-22q11-13 22 0t22 0t22 0t22 0M-44-4q11-11 22 0t22 0t22 0t22 0" stroke="#9C4673" stroke-width="4" fill="none" stroke-linecap="round"/>
+              <ellipse cx="-16" cy="-38" rx="26" ry="8" fill="#fff" opacity=".2"/>
+            </g></g>
+            <g class="rf-cp" data-x="1072" transform="translate(1072 588)"><g class="rf-sway" style="--d:4.8s;--dl:-1.8s">
+              <path d="M0 0V-44M0-26L-36-92M0-32L-14-112M0-34L18-114M0-28L38-94" stroke="#F25F5F" stroke-width="7" stroke-linecap="round" fill="none"/>
+              <path d="M-36-92Q-10-108 18-114M-26-66Q2-80 30-78M-14-112Q4-118 18-114M-30-80Q4-96 38-94" stroke="#FFB0A8" stroke-width="2" opacity=".75" fill="none"/>
+            </g></g>
+            <path d="M590 586l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#FF8C5A"/>
+            <path d="M1006 596q8-12 16 0z" fill="#F6C1D8"/><path d="M432 598q7-10 14 0z" fill="#FFE3C2"/>
+          </g>
+          <g transform="translate(326 546)"><g class="rf-clown">
+            <path d="M-12 0l-8-7v14z" fill="#FF8A1F"/>
+            <ellipse cx="0" cy="0" rx="14" ry="7.5" fill="#FF8A1F"/>
+            <path d="M-4-7v14M6-6.5v13" stroke="#fff" stroke-width="3.4"/>
+            <circle cx="9.5" cy="-1.5" r="1.7" fill="#1A0F0A"/>
+          </g></g>
           <g class="rf-algae"></g>
+          <g class="rf-bub"></g>
           <g class="rf-fishes"></g>
           <g class="rf-sonar"><circle class="rf-ring" r="10"/><circle class="rf-ring" r="10"/><circle class="rf-ring" r="10"/></g>
-          <use href="#rf-dol" class="rf-dolphin"/>
-          <g class="rf-net"></g>
-          <g class="rf-noisefx" transform="translate(150 0)">
+          <g class="rf-dolphin"></g>
+          <g class="rf-dazed"><text x="-16" y="0">?</text><text x="4" y="-10">?</text><text x="22" y="2">?</text></g>
+          <g class="rf-net"><g class="rf-netin"><g class="rf-netsw"></g></g><g class="rf-trash"></g></g>
+          <g class="rf-noisefx" transform="translate(150 0)"><g class="rf-ship"><g class="rf-bob">
+            <circle class="rf-pw" cx="796" cy="70" r="16"/><circle class="rf-pw p2" cx="796" cy="70" r="16"/><circle class="rf-pw p3" cx="796" cy="70" r="16"/>
             <path d="M770 30H960L936 64H792Z" fill="#33475E"/>
+            <path d="M780 40H950" stroke="#F2F5F8" stroke-width="3" opacity=".45"/>
             <rect x="830" y="6" width="72" height="26" rx="4" fill="#5B7088"/><rect x="872" y="-10" width="14" height="18" fill="#C0392B"/>
+            <rect x="840" y="13" width="11" height="8" rx="2" fill="#BFE9FF"/><rect x="858" y="13" width="11" height="8" rx="2" fill="#BFE9FF"/><rect x="884" y="13" width="11" height="8" rx="2" fill="#BFE9FF"/>
             <path class="z" d="M792 70l-26 16l20 14l-26 16l20 14l-26 16l20 14"/>
             <path class="z" d="M800 72l4 26l-16 10l4 26l-16 10l4 26l-16 10"/>
             <path class="z" d="M810 70l28 14l-14 18l28 14l-14 18l28 14l-14 18"/>
-          </g>
+          </g></g></g>
         </svg>
+        <div class="reef-shock"></div>
         <div class="reef-msg"></div>
         <span class="reef-tag step" data-step="3">📡 Sonar bị nhiễu!</span>
         <span data-step="1" hidden></span>
@@ -2116,13 +2254,16 @@ body.print #bgmBtn{display:none!important}
   <!-- thanh điều khiển chung -->
   <div class="qz-bar noprint">
     <span class="inst qz-inst"></span>
-    <button class="btn ghost timer" type="button" data-sec="35">⏱ 35 giây</button>
     <span class="qz-hint"></span>
     <span class="qz-pts"><button class="btn shark" type="button" data-team="shark">+1 🦈</button><b class="t-shark-l" data-pts="shark">0</b><i>–</i><b class="t-dolphin-l" data-pts="dolphin">0</b><button class="btn dolphin" type="button" data-team="dolphin">+1 🐬</button></span>
   </div>
+  <button class="anc-timer qz-clock noprint" type="button" data-sec="15" aria-label="Đồng hồ 15 giây: tự chạy khi ENTER hiện, hết giờ tự lật đáp án. Bấm để tạm dừng hoặc chạy tiếp">
+    <svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="96" class="anc-track"/><circle cx="110" cy="110" r="96" class="anc-arc" transform="rotate(-90 110 110)"/></svg>
+    <b>15</b><small>giây</small>
+  </button>
   <div class="qz-cd" aria-hidden="true"><b></b></div>
   <span class="qz-max" data-step="25" hidden></span>
-  <aside class="notes">Màn đầu: chọn 90 phút (6 câu) hoặc 60 phút (4 câu: 1–4); lựa chọn này dùng chung với slide 4. Mỗi câu bấm → 4 lần: đọc câu → màn hình đếm 3·2·1 → lật đáp án (pháo giấy) → sự thật bất ngờ. Chọn ngẫu nhiên 1 bạn đúng rồi bấm +1 cho phe. Câu cuối bấm → thêm 1 lần để ra màn chốt: điểm phe, tỷ số 3–3 và Neo kiến thức 3. Sau đó Q&amp;A 2–3 câu.</aside>
+  <aside class="notes">Màn đầu: chọn 90 phút (6 câu) hoặc 60 phút (4 câu: 1–4); lựa chọn này dùng chung với slide 4. Mỗi câu bấm → 4 lần: đọc câu → màn hình đếm 3·2·1 → lật đáp án (pháo giấy) → sự thật bất ngờ. Đồng hồ vòng 15 giây tự chạy khi ENTER! hiện, hết giờ tự lật đáp án (bấm → để lật sớm, bấm đồng hồ để tạm dừng). Trợ giảng rút thăm 1 bạn đúng trong chat, nhìn 🦈/🐬 ở đầu tên Zoom rồi chú bấm +1 cho phe. Câu cuối bấm → thêm 1 lần để ra màn chốt: điểm phe, tỷ số 3–3 và Neo kiến thức 3. Sau đó Q&amp;A 2–3 câu.</aside>
 </section>
 
 <!-- ================= 24b. BỂ CÁ CẢM XÚC: các bạn nhỏ góp ý bằng chat ================= -->
@@ -2671,7 +2812,7 @@ slides.filter(x=>x.dataset.fx==='anchor').forEach(s=>{const t=ancTimer(s);
     clearTimeout(arm);arm=0;rs.textContent='↺ Làm lại';V=blank();save();render('q1');render('q2');toast('Đã xoá kết quả bể cá');});
   s._onStep=k=>{s.classList.toggle('q2',k>=1);s.querySelector('.fb-qn').textContent=k>=1?2:1;t.stop();t.stopCd();};
   render('q1');render('q2');})();
-/* slide 14 Brain Break: bong bóng tạo dáng bật vào, đồng hồ 10 giây → 3·2·1 → TÁCH! (chớp đèn máy ảnh) */
+/* slide 12 Brain Break: bong bóng tạo dáng bật vào, đồng hồ 10 giây → 3·2·1 → TÁCH! (chớp đèn máy ảnh) */
 function poseRun(s){if(!animOn())return;SFX.whoosh(.1,.6,.2);
   clearTimeout(s._fx);s._fx=setTimeout(()=>{if(!s.classList.contains('active'))return;SFX.sparkle(.05);
     s.querySelectorAll('.bb-bub').forEach((b,i)=>{const [x,y]=pos(s,b);fx(s,x,y,{n:22,colors:['rgb(255 255 255 / .8)',i?'#6FE0F5':'#FF8A8A'],ang:-90,spread:120,pow:[200,520],g:-260,drag:1.5,dur:1700,size:[8,20],shape:'dot'});});},900);}
@@ -2749,85 +2890,168 @@ function trend(k,v){
   return ({mid:['▲ có thể bùng phát',1],herb:['▼ bị ăn bớt',1],algae:['▲ có thể phủ kín rạn',1],coral:['▼ suy thoái',1]})[k];
 }
 function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const a in attrs)e.setAttribute(a,attrs[a]);if(parent)parent.appendChild(e);return e;}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+// chép hình vẽ trong <defs> thành nhóm riêng (để vẫy đuôi từng con)
+function clone(id,attrs,parent){
+  const g=el('g',attrs,parent),src=document.getElementById(id);
+  [...src.children].forEach(c=>{const n=c.cloneNode(true);n.removeAttribute('id');n.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));g.appendChild(n);});
+  return g;
+}
 
 function initReef(root){
-  const slide=root.closest('.slide'),svg=root.querySelector('.reef-svg');
+  const slide=root.closest('.slide');
   const q=s=>root.querySelector(s);
   let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647; // cố định để bản in giống nhau
-  // tảo phủ rạn
-  const alg=q('.rf-algae');
-  for(let i=0;i<80;i++){const x=30+rnd()*1090,y=486+rnd()*104;
-    el('circle',{cx:x.toFixed(0),cy:y.toFixed(0),r:(7+rnd()*16).toFixed(0),fill:['#5E9E3A','#6DB246','#4F8A31'][i%3]},alg);}
-  for(let i=0;i<34;i++){const x=30+rnd()*1090,y=500+rnd()*80;
-    el('path',{d:`M${x.toFixed(0)} ${(y+30).toFixed(0)}q${(rnd()*16-8).toFixed(0)} -24 ${(rnd()*10-5).toFixed(0)} -${(36+rnd()*30).toFixed(0)}`,stroke:'#86C95A','stroke-width':4,fill:'none','stroke-linecap':'round'},alg);}
+  const W=1150;
+  // tuyết biển và bọt khí
+  const snow=[],snowG=q('.rf-snow');
+  for(let i=0;i<38;i++){const c=el('circle',{r:(.8+rnd()*1.8).toFixed(1),opacity:(.18+rnd()*.4).toFixed(2)},snowG);
+    snow.push({c,x:rnd()*W,y:60+rnd()*480,sp:5+rnd()*9,ph:rnd()*6.28});}
+  const bubs=[],bubG=q('.rf-bub'),BX=[90,380,520,670,808,1072],BY=[480,470,535,468,486,476];
+  for(let i=0;i<14;i++){const c=el('circle',{r:(2+rnd()*3.5).toFixed(1)},bubG);
+    const j=i%BX.length;bubs.push({c,j,x:BX[j],y:BY[j]-rnd()*420,sp:26+rnd()*22,ph:rnd()*6.28});}
+  // tảo: lá rong mọc vươn lên + đám tảo phủ rạn
+  const alg=q('.rf-algae'),grow=[];
+  for(let i=0;i<70;i++){const x=24+rnd()*1100,y=490+rnd()*104;
+    const w=el('g',{transform:`translate(${x.toFixed(0)} ${y.toFixed(0)})`},alg);
+    const b=el('circle',{class:'rf-gb',r:(7+rnd()*15).toFixed(0),fill:['#5E9E3A','#6DB246','#4F8A31'][i%3]},w);
+    grow.push({e:b,x,kind:'b'});}
+  for(let i=0;i<40;i++){const x=24+rnd()*1100,y=556+rnd()*40,h=50+rnd()*70,bend=rnd()*30-15;
+    const w=el('g',{transform:`translate(${x.toFixed(0)} ${y.toFixed(0)})`},alg);
+    const sw=el('g',{class:'rf-wd',style:`--d:${(3+rnd()*2.5).toFixed(1)}s;--dl:-${(rnd()*4).toFixed(1)}s`},w);
+    const gr=el('g',{class:'rf-gr'},sw);
+    el('path',{d:`M0 0C${(bend*.4).toFixed(0)} ${(-h*.35).toFixed(0)} ${bend.toFixed(0)} ${(-h*.6).toFixed(0)} ${(bend*.6).toFixed(0)} ${(-h).toFixed(0)}`,stroke:['#86C95A','#6DB246','#A2D86E'][i%3],'stroke-width':(5+rnd()*4).toFixed(0),fill:'none','stroke-linecap':'round'},gr);
+    grow.push({e:gr,x,kind:'r'});}
   // lưới + rác
-  const net=q('.rf-net');
-  for(let x=60;x<=330;x+=30)el('path',{d:`M${x} 50Q${x+6} 220 ${x-8+(x-195)*.15} ${330-Math.abs(x-195)*.5}`,stroke:'#D5DEE8','stroke-width':2,fill:'none',opacity:.6},net);
-  for(let y=80;y<=300;y+=30)el('path',{d:`M60 ${y}Q195 ${y+18} 330 ${y}`,stroke:'#D5DEE8','stroke-width':2,fill:'none',opacity:.6},net);
-  el('use',{href:'#rf-shark',transform:'translate(195 240) rotate(-16) scale(.75)',opacity:.9},net);
-  el('use',{href:'#rf-dol',transform:'translate(215 140) rotate(12) scale(-.62 .62)',opacity:.9},net);
-  [[420,250,'M0 0h16v34h-16z','#E8F4FF'],[560,330,'M0 0c10-8 30-8 36 4c-6 16-30 18-36-4z','#F0F0F0'],[980,280,'M0 0h12v28h-12z','#A8E6CF'],[700,200,'M0 0c12-6 26 0 26 10c-6 12-22 14-26-10z','#FFFFFF']]
-    .forEach(([x,y,d,c])=>el('path',{d,fill:c,opacity:.75,transform:`translate(${x} ${y}) rotate(${(rnd()*60-30).toFixed(0)})`},net));
-  // cá
+  const netsw=q('.rf-netsw'),trash=q('.rf-trash');
+  for(let x=60;x<=330;x+=30)el('path',{d:`M${x} 40Q${x+6} 220 ${x-8+(x-195)*.15} ${330-Math.abs(x-195)*.5}`,stroke:'#D5DEE8','stroke-width':2.4,fill:'none',opacity:.7},netsw);
+  for(let y=70;y<=300;y+=30)el('path',{d:`M60 ${y}Q195 ${y+18} 330 ${y}`,stroke:'#D5DEE8','stroke-width':2.4,fill:'none',opacity:.7},netsw);
+  el('path',{d:'M50 40H340',stroke:'#E8C07A','stroke-width':6,'stroke-linecap':'round'},netsw);
+  [70,135,200,265,330].forEach(x=>el('circle',{cx:x,cy:40,r:7,fill:'#FF8A3D'},netsw));
+  el('use',{href:'#rf-shark',transform:'translate(195 235) rotate(-16) scale(.75)',opacity:.92},netsw);
+  el('use',{href:'#rf-dol',transform:'translate(215 135) rotate(12) scale(-.62 .62)',opacity:.92},netsw);
+  [[420,250,'M0 0h16v34h-16z','#E8F4FF'],[560,330,'M0 0c10-8 30-8 36 4c-6 16-30 18-36-4z','#F0F0F0'],[980,280,'M0 0h12v28h-12z','#A8E6CF'],[700,200,'M0 0c12-6 26 0 26 10c-6 12-22 14-26-10z','#FFFFFF'],[860,360,'M0 0c8-4 18-2 20 6c-4 8-16 8-20-6z','#FFE7A8']]
+    .forEach(([x,y,d,c],i)=>{const w=el('g',{class:'rf-tr',style:`--dl:${(.3+i*.25).toFixed(2)}s`},trash);
+      el('path',{d,fill:c,opacity:.8,transform:`translate(${x} ${y}) rotate(${(rnd()*60-30).toFixed(0)})`},w);});
+  // cá: mỗi con có trạng thái in / enter (bơi vào) / leave (bơi ra) / out
   const layer=q('.rf-fishes'),pools={shark:[],mid:[],herb:[]};
-  const spec={shark:{n:3,y:[250,330],sp:[38,60],sc:1},mid:{n:10,y:[340,440],sp:[45,75],sc:.95},herb:{n:12,y:[400,480],sp:[55,90],sc:1}};
+  const spec={shark:{n:3,y:[250,330],sp:[38,60],sc:1,amp:9},mid:{n:10,y:[340,440],sp:[45,75],sc:.95,amp:12},herb:{n:12,y:[400,480],sp:[55,90],sc:1,amp:14}};
   for(const k in spec){const p=spec[k];for(let i=0;i<p.n;i++){
-    const g=el('use',{href:'#rf-'+k,class:'rf-fish'},layer);
-    pools[k].push({g,x:70+rnd()*1010,y0:p.y[0]+rnd()*(p.y[1]-p.y[0]),sp:p.sp[0]+rnd()*(p.sp[1]-p.sp[0]),dir:rnd()<.5?-1:1,ph:rnd()*6.28,sc:p.sc*(.85+rnd()*.3)});}}
-  const dol=q('.rf-dolphin'),rings=[...root.querySelectorAll('.rf-ring')],D={x:520,y:200,dir:1,sp:70};
+    const g=clone('rf-'+k,{class:'rf-fish'},layer),tl=g.querySelector('.tl');
+    const dir=rnd()<.5?-1:1;
+    pools[k].push({g,tl,p:+tl.dataset.p,x:70+rnd()*1010,y0:p.y[0]+rnd()*(p.y[1]-p.y[0]),sp:p.sp[0]+rnd()*(p.sp[1]-p.sp[0]),dir,face:dir,ph:rnd()*6.28,tph:rnd()*6.28,amp:p.amp,sc:p.sc*(.85+rnd()*.3),st:'in'});}}
+  const dolG=clone('rf-dol',{},q('.rf-dolphin')),dolT=dolG.querySelector('.tl');
+  const rings=[...root.querySelectorAll('.rf-ring')],D={x:520,y:200,dir:1,face:1,sp:70,tph:0,k:0,stall:0},dazed=q('.rf-dazed');
   const tiles={},arrows=[...root.querySelectorAll('.dar')];
   root.querySelectorAll('.dt').forEach(t=>tiles[t.dataset.k]=t);
-  const coral=q('.rf-coral'),noisefx=q('.rf-noisefx'),msg=q('.reef-msg');
+  const cps=[...root.querySelectorAll('.rf-cp')],msg=q('.reef-msg'),shock=q('.reef-shock');
+  cps.forEach(c=>c.style.transitionDelay=(+c.dataset.x/W*1.1).toFixed(2)+'s');
+  grow.forEach(o=>o.e.style.transitionDelay=(o.x/W*1.2+(o.kind==='r'?.15:0)).toFixed(2)+'s');
   const range=q('.rf-range'),bNet=q('.rf-bnet'),bNoise=q('.rf-bnoise'),bSave=q('.rf-bsave');
   const st={s:1,net:false,noise:false,L:{}};KEYS.forEach(k=>st.L[k]=F[k](1));
   let timers=[],T=0;
 
   function counts(){return{shark:Math.round(st.L.shark*3),mid:Math.round(3+(st.L.mid-.35)/.55*7),herb:Math.round(3+(st.L.herb-.3)/.6*9)};}
-  function paint(){
-    const c=counts();
-    for(const k in pools)pools[k].forEach((f,i)=>f.g.style.opacity=i<c[k]?1:0);
-    const h=Math.max(0,Math.min(1,(st.L.coral-.3)/.65));
-    coral.style.filter=`saturate(${(.12+.88*h).toFixed(2)}) brightness(${(.62+.38*h).toFixed(2)})`;
-    alg.style.opacity=Math.max(0,Math.min(1,(st.L.algae-.15)/.7)).toFixed(2);
+  function show(f,on){f.g.style.display=on?'':'none';}
+  function place(f){f.x=70+Math.random()*1010;f.face=f.dir;show(f,true);f.st='in';}
+  function settle(){for(const k in pools)pools[k].forEach(f=>{
+    if(f.st==='enter'){f.x=clamp(f.x,70,1080);f.st='in';f.face=f.dir;}
+    else if(f.st==='leave'){f.st='out';show(f,false);}});}
+  function snap(){root.classList.add('snap');void root.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove('snap')));}
+  function paint(instant){
+    const fast=instant||!animOn(),c=counts();
+    if(fast)snap();
+    for(const k in pools)pools[k].forEach((f,i)=>{
+      const want=i<c[k];
+      if(fast){if(want){if(f.st!=='in')place(f);}else{f.st='out';show(f,false);}return;}
+      if(want&&(f.st==='out'||f.st==='leave')){
+        if(f.st==='out'){const L=Math.random()<.5;f.x=L?-130:W+130;f.dir=L?1:-1;f.face=f.dir;show(f,true);}
+        else{f.dir=f.x<W/2?1:-1;}
+        f.st='enter';}
+      else if(!want&&(f.st==='in'||f.st==='enter')){f.dir=f.x<W/2?-1:1;f.st='leave';}
+    });
+    const h=clamp((st.L.coral-.3)/.65,0,1),g=clamp((st.L.algae-.15)/.7,0,1);
+    const flt=`saturate(${(.06+.94*h).toFixed(2)}) brightness(${(1.32-.32*h).toFixed(2)})`;
+    cps.forEach(cp=>cp.style.filter=flt);
+    grow.forEach(o=>o.e.style.transform=o.kind==='b'?`scale(${g.toFixed(2)})`:`scaleY(${(.14+.86*g).toFixed(2)})`);
     KEYS.forEach(k=>{const t=tiles[k],[txt,bad]=trend(k,st.L[k]);
       t.querySelector('.tr').textContent=txt;t.classList.toggle('bad',!!bad);t.classList.toggle('good',!bad);
       t.querySelector('.bar i').style.width=(st.L[k]*100).toFixed(0)+'%';});
+    if(fast)move(0);
   }
   function setShark(v,instant){
-    st.s=v;range.value=Math.round(v*100);
+    const old=st.s;st.s=v;range.value=Math.round(v*100);
     timers.forEach(clearTimeout);timers=[];
     const anim=!instant&&animOn();
+    if(anim&&Math.abs(v-old)>.3){shock.className='reef-shock';void shock.offsetWidth;shock.className='reef-shock '+(v<old?'bad':'good');}
     KEYS.forEach((k,i)=>{
-      const run=()=>{const old=st.L[k];st.L[k]=F[k](v);paint();
-        if(anim&&Math.abs(old-st.L[k])>.04){const t=tiles[k];t.classList.remove('tip');void t.offsetWidth;t.classList.add('tip');
+      const run=()=>{const o=st.L[k];st.L[k]=F[k](v);paint(!anim);
+        if(anim&&Math.abs(o-st.L[k])>.04){const t=tiles[k];t.classList.remove('tip');void t.offsetWidth;t.classList.add('tip');
           const a=arrows[i-1];if(a){a.classList.add('on');timers.push(setTimeout(()=>a.classList.remove('on'),800));}}};
       if(anim&&i>0)timers.push(setTimeout(run,i*700));else run();
     });
   }
-  function setNet(on){st.net=on;net.style.opacity=on?1:0;bNet.classList.toggle('on',on);}
-  function setNoise(on){const was=st.noise;st.noise=on;noisefx.style.opacity=on?1:0;bNoise.classList.toggle('on',on);root.classList.toggle('noise',on);
+  function setNet(on){st.net=on;root.classList.toggle('net',on);bNet.classList.toggle('on',on);}
+  function setNoise(on){const was=st.noise;st.noise=on;bNoise.classList.toggle('on',on);root.classList.toggle('noise',on);
     // âm thanh tàu: chỉ phát khi chú bấm (bước 3 hoặc nút), không phát khi vừa vào slide
     if(on&&!was&&slide.classList.contains('active')&&!slide._enter){if(slide._boat)slide._boat.stop();slide._boat=boatSfx();}
     else if(!on&&slide._boat){slide._boat.stop();slide._boat=null;}}
   function applyStep(k,instant){
     msg.innerHTML=MSG[Math.min(k,3)];
+    if(instant)snap();
     setNet(k>=2);setNoise(k>=3);
     setShark(k>=1?0:1,instant);
   }
+  function fishTf(x,y,face,sc,pitch){
+    const fx=Math.abs(face)<.12?(face<0?-.12:.12):face;
+    return `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(pitch*Math.sign(fx)).toFixed(1)}) scale(${(fx*sc).toFixed(3)} ${sc.toFixed(2)})`;
+  }
   function move(dt){
-    T+=dt;
+    T+=dt;const turn=Math.min(1,dt*3.2);
     for(const k in pools)pools[k].forEach(f=>{
-      f.x+=f.sp*f.dir*dt;if(f.x<60){f.x=60;f.dir=1;}else if(f.x>1090){f.x=1090;f.dir=-1;}
-      const y=f.y0+Math.sin(T*.9+f.ph)*7;
-      f.g.setAttribute('transform',`translate(${f.x.toFixed(1)} ${y.toFixed(1)}) scale(${(f.dir*f.sc).toFixed(2)} ${f.sc.toFixed(2)})`);});
-    if(st.noise&&dt&&Math.random()<dt*.6)D.dir*=-1;   // bị nhiễu: đổi hướng lung tung
-    D.x+=D.sp*D.dir*dt*(st.noise?.6:1);if(D.x<140){D.x=140;D.dir=1;}else if(D.x>1020){D.x=1020;D.dir=-1;}
-    D.y=200+Math.sin(T*1.1)*8+(st.noise?Math.sin(T*9)*9:0);
-    dol.setAttribute('transform',`translate(${D.x.toFixed(1)} ${D.y.toFixed(1)}) scale(${D.dir} 1)`);
-    const nx=D.x+D.dir*82;
+      if(f.st==='out')return;
+      const boost=f.st==='leave'?2.4:f.st==='enter'?1.5:1;
+      if(f.st==='in'){
+        if(dt&&Math.random()<dt*.07)f.dir*=-1;           // đổi hướng ngẫu nhiên
+        if(f.x<70)f.dir=1;else if(f.x>1080)f.dir=-1;}
+      f.face+=(f.dir-f.face)*turn;
+      f.x+=f.sp*boost*f.face*dt;
+      if(f.st==='enter'&&f.x>90&&f.x<1060)f.st='in';
+      if(f.st==='leave'&&(f.x<-140||f.x>W+140)){f.st='out';show(f,false);return;}
+      const y=f.y0+Math.sin(T*.9+f.ph)*7,pitch=Math.cos(T*.9+f.ph)*6;
+      f.tph+=dt*(5+f.sp*.06)*boost;
+      f.g.setAttribute('transform',fishTf(f.x,y,f.face,f.sc,pitch));
+      f.tl.setAttribute('transform',`translate(${f.p} 0) scale(${(.64+.36*Math.abs(Math.cos(f.tph))).toFixed(2)} 1) skewY(${(Math.sin(f.tph)*f.amp).toFixed(1)}) translate(${-f.p} 0)`);
+    });
+    // cá heo: bị nhiễu thì đổi hướng lung tung, bơi chậm lại
+    // cá heo: tiếng ồn tàu làm sonar rối → bơi chậm, khựng lại, quay lòng vòng, lảo đảo và tránh xa tàu
+    D.k+=((st.noise?1:0)-D.k)*Math.min(1,dt*1.6);const k=D.k;
+    if(st.noise&&dt){
+      if(D.stall>0){D.stall-=dt;if(D.stall<=0&&Math.random()<.6)D.dir*=-1;}
+      else if(Math.random()<dt*.5)D.stall=.6+Math.random()*.8;   // khựng lại, ngơ ngác
+      else if(Math.random()<dt*.9)D.dir*=-1;                     // đổi hướng lung tung
+    }else D.stall=0;
+    if(D.x<140)D.dir=1;else if(D.x>1020-k*330)D.dir=-1;          // bị ồn thì né xa con tàu
+    D.face+=(D.dir-D.face)*Math.min(1,dt*(2.6+k*2));
+    const spd=(1-.62*k)*(D.stall>0?.08:1);
+    D.x+=D.sp*D.face*dt*spd;
+    D.y=200+k*34+Math.sin(T*1.1)*10*(1-k)+k*(Math.sin(T*6.3)*7+Math.sin(T*2.7)*11);
+    const pitch=Math.cos(T*1.1)*7*(1-k)+k*(Math.sin(T*5.1)*16+Math.sin(T*1.9)*9);
+    D.tph+=dt*(4.5+k*(D.stall>0?2:8)+k*Math.sin(T*3.7)*3);
+    dolG.setAttribute('transform',fishTf(D.x,D.y,D.face,1,pitch));
+    dolT.setAttribute('transform',`rotate(${(Math.sin(D.tph)*(14-k*6)).toFixed(1)} -56 1)`);
+    dazed.style.opacity=k.toFixed(2);
+    dazed.setAttribute('transform',`translate(${(D.x+D.face*20).toFixed(1)} ${(D.y-48).toFixed(1)})`);
+    const nx=D.x+D.face*82;
     rings.forEach((r,i)=>{const p=((T+i*.4)%1.2)/1.2,j=st.noise?(Math.sin(T*13+i*2)*22):0;
-      r.setAttribute('cx',(nx+D.dir*p*60+j).toFixed(1));r.setAttribute('cy',(D.y-2+j*.6).toFixed(1));
+      r.setAttribute('cx',(nx+D.face*p*60+j).toFixed(1));r.setAttribute('cy',(D.y-2+j*.6).toFixed(1));
       r.setAttribute('r',(8+p*(st.noise?50:95)).toFixed(1));r.style.opacity=(1-p).toFixed(2);});
+    snow.forEach(s=>{s.y+=s.sp*dt;if(s.y>560){s.y=50;s.x=Math.random()*W;}
+      s.c.setAttribute('cx',(s.x+Math.sin(T*.5+s.ph)*14).toFixed(1));s.c.setAttribute('cy',s.y.toFixed(1));});
+    bubs.forEach(b=>{b.y-=b.sp*dt;if(b.y<40){b.y=BY[b.j];}
+      const life=clamp((BY[b.j]-b.y)/420,0,1);
+      b.c.setAttribute('cx',(b.x+Math.sin(T*2.2+b.ph)*5).toFixed(1));b.c.setAttribute('cy',b.y.toFixed(1));
+      b.c.style.opacity=(.75*(1-life)).toFixed(2);});
   }
 
   slide._onStep=k=>applyStep(k,!!slide._enter);
@@ -2842,7 +3066,7 @@ function initReef(root){
   if(isPrint)return;
   let last=performance.now();
   (function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
-    if(slide.classList.contains('active')&&animOn())move(dt);
+    if(slide.classList.contains('active')){if(animOn())move(dt);else{settle();move(0);}}
     requestAnimationFrame(frame);})(last);
 }
 document.querySelectorAll('.reef').forEach(initReef);
@@ -2868,7 +3092,7 @@ document.querySelectorAll('.reef').forEach(initReef);
 (function(){
 const NSq='http://www.w3.org/2000/svg';
 const INST='Gõ sẵn <kbd>A·B·C·D</kbd> → 3·2·1 Enter';
-const HINT=['→ đếm 3·2·1','→ lật đáp án','→ sự thật bất ngờ','→ câu sau'];
+const HINT=['→ đếm 3·2·1','→ lật ngay (hết giờ tự lật)','→ sự thật bất ngờ','→ câu sau'];
 const DUR_KEY='ht_deck_dur';
 const all=[];
 function beep(f,len,vol){const c=ac(),t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=f;
@@ -2878,7 +3102,10 @@ function chime(d){const c=ac(),t=c.currentTime+(d||0);[523.25,659.25,783.99,1046
 
 function initQz(s){
   const intro=s.querySelector('.qz-intro'),panels=[...s.querySelectorAll('.qz-q')],end=s.querySelector('.qz-end'),marker=s.querySelector('.qz-max');
-  const cd=s.querySelector('.qz-cd'),cdB=cd.querySelector('b'),hint=s.querySelector('.qz-hint'),inst=s.querySelector('.qz-inst'),tmr=s.querySelector('.qz-bar .timer');
+  const cd=s.querySelector('.qz-cd'),cdB=cd.querySelector('b'),hint=s.querySelector('.qz-hint'),inst=s.querySelector('.qz-inst');
+  const clk=s.querySelector('.qz-clock'),cNum=clk.querySelector('b'),cArc=clk.querySelector('.anc-arc'),cSm=clk.querySelector('small');
+  const SEC=+clk.dataset.sec||15,CL=2*Math.PI*96;cArc.style.strokeDasharray=CL.toFixed(1);
+  let cH=null,cLeft=SEC,cK=-1,cAuto=null;
   let list=panels,prevK=0;
   const N=()=>list.length*4;
   const isEnd=k=>!!end&&k>N();
@@ -2892,11 +3119,11 @@ function initQz(s){
 
   function stopCd(){clearInterval(cd._h);cd._h=null;cd.classList.remove('on');}
   function countdown(){
-    stopCd();if(!animOn())return;
+    stopCd();if(!animOn()){startTimer();return;}
     const seq=['3','2','1','ENTER!'];let i=0;
     const show=()=>{if(i>=seq.length||!s.classList.contains('active')){stopCd();return;}
       cdB.textContent=seq[i];cdB.classList.toggle('go',i===3);cdB.classList.remove('pulse');void cdB.offsetWidth;cdB.classList.add('pulse');cd.classList.add('on');
-      try{beep(i===3?988:660,i===3?.4:.14);}catch(_){}i++;};
+      try{beep(i===3?988:660,i===3?.4:.14);}catch(_){}if(i===3)startTimer();i++;};
     show();cd._h=setInterval(show,850);
   }
   function confetti(n){
@@ -2907,7 +3134,21 @@ function initQz(s){
       box.appendChild(e);}
     s.appendChild(box);setTimeout(()=>box.remove(),3200);
   }
-  function stopTimer(){if(tmr._h)tmr.click();}
+  /* 01/12: tiếng đồng hồ mỗi giây — "tích/tắc" nhẹ, 5 giây cuối "bíp" to hơn; phím M tắt cùng âm hiệu ứng */
+  function tickTock(n){if(!sfxOn())return;try{if(n<=5){beep(n===1?1175:880,.1,.24);return;}
+    const c=ac(),t=c.currentTime,o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();
+    o.type='square';o.frequency.value=n%2?1900:1450;f.type='bandpass';f.frequency.value=n%2?2400:1800;f.Q.value=3;
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.003);g.gain.exponentialRampToValueAtTime(0.0001,t+.045);
+    o.connect(f).connect(g).connect(c.destination);o.start(t);o.stop(t+.06);}catch(_){}}
+  function cDraw(){cNum.textContent=cLeft;cArc.style.strokeDashoffset=(CL*(1-cLeft/SEC)).toFixed(1);
+    clk.classList.toggle('run',!!cH);clk.classList.toggle('hurry',!!cH&&cLeft<=5);}
+  function stopTimer(){clearInterval(cH);cH=null;clearTimeout(cAuto);cAuto=null;cLeft=SEC;clk.classList.remove('pause');cSm.textContent='giây';cDraw();}
+  function startTimer(){if(cH||cLeft<=0)return;cK=+(s.dataset.cur||0);clk.classList.remove('pause');cSm.textContent='giây';
+    cH=setInterval(()=>{if(!s.classList.contains('active')||+(s.dataset.cur||0)!==cK){stopTimer();return;}
+      cLeft--;if(cLeft>0)tickTock(cLeft);
+      if(cLeft<=0){clearInterval(cH);cH=null;try{ting();}catch(_){}
+        cAuto=setTimeout(()=>{cAuto=null;if(slides[cur]===s&&+(s.dataset.cur||0)===cK)next();},700);}
+      cDraw();},1000);cDraw();}
   function apply(k){
     const e=isEnd(k),qi=k&&!e?Math.floor((k-1)/4):-1,ph=k&&!e?(k-1)%4:0,p=list[qi];
     s.classList.toggle('theme-light',k===0);s.classList.toggle('theme-dark',k>0);s.classList.toggle('inq',k>0);s.classList.toggle('end',e);
@@ -2916,6 +3157,7 @@ function initQz(s){
       x.classList.toggle('rv',on&&ph>=2);x.classList.toggle('fx',on&&ph>=3);});
     if(p){inst.innerHTML=p.dataset.inst||INST;hint.textContent=(end&&ph===3&&qi===list.length-1)?'→ màn tổng kết':HINT[ph];}
     if(ph!==1)stopCd();
+    s.classList.toggle('tm',!!p&&ph<=1);if(!p||ph!==1||k!==cK)stopTimer();
     if(!e&&(ph<2||!p))s.querySelectorAll('.qz-conf').forEach(x=>x.remove());
   }
   function setDur(n,save){
@@ -2942,7 +3184,8 @@ function initQz(s){
   s.querySelectorAll('.qz-pts button').forEach(b=>b.addEventListener('click',()=>{const t=b.dataset.team;addPt(t,1);
     s.querySelectorAll(`b[data-pts="${t}"]`).forEach(e=>{e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump');});
     toast((t==='shark'?'🦈 Phe Cá Mập':'🐬 Phe Cá Heo')+' +1 điểm');b.blur();}));
-  tmr.addEventListener('click',()=>setTimeout(()=>tmr.blur(),0));
+  clk.addEventListener('click',()=>{clk.blur();if(cH){clearInterval(cH);cH=null;clk.classList.add('pause');cSm.textContent='⏸ bấm chạy tiếp';cDraw();}
+    else if(cLeft>0&&!cAuto)startTimer();});
   let n=6;try{if(localStorage.getItem(DUR_KEY)==='4')n=4;}catch(_){}
   setDur(n);
   const k0=+(s.dataset.cur||0);prevK=k0;apply(k0);
@@ -2951,7 +3194,7 @@ slides.filter(x=>x.classList.contains('qz')).forEach(initQz);
 readPts();
 })();
 /* ---- nhạc nền: phím B / nút 🎵 bật-tắt, nhớ lựa chọn; tự nhỏ lại khi phát âm minh hoạ, tạm dừng khi xem video ---- */
-const BGM_KEY='ht_deck_bgm',BGM_VOL=0.08;
+const BGM_KEY='ht_deck_bgm',BGM_VOL=0.05;
 const bgm=document.getElementById('bgm'),bgmBtn=document.getElementById('bgmBtn');
 let bgmOff=false;try{bgmOff=localStorage.getItem(BGM_KEY)==='off';}catch(_){}
 let bgmDuck=1,bgmHold=false,bgmFade=0,bgmDuckT=null;
